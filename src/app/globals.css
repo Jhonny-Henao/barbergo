@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --fondo: #f4f4f5; --panel: #ffffff; --panel-2: #f7f7f8; --borde: #e4e4e7;
+  --texto: #18181b; --suave: #63636d; --acento: #b95d0c; --acento-hover: #9c4e09;
+  --acento-tinte: #fdf0e3; --sobre-acento: #ffffff;
+  --ok: #157f3c; --alerta: #92600a; --mal: #b42318;
+  color-scheme: light;
+}
+.dark {
+  --fondo: #171718; --panel: #212123; --panel-2: #29292c; --borde: #343438;
+  --texto: #f4f4f5; --suave: #9d9da8; --acento: #ea8a2e; --acento-hover: #f59a42;
+  --acento-tinte: #3a2a1d; --sobre-acento: #1d1207;
+  --ok: #4ade80; --alerta: #fbbf24; --mal: #f87171;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-fondo: var(--fondo); --color-panel: var(--panel); --color-panel-2: var(--panel-2); --color-borde: var(--borde);
+  --color-texto: var(--texto); --color-suave: var(--suave); --color-acento: var(--acento); --color-acento-hover: var(--acento-hover);
+  --color-acento-tinte: var(--acento-tinte); --color-sobre-acento: var(--sobre-acento);
+  --color-ok: var(--ok); --color-alerta: var(--alerta); --color-mal: var(--mal);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-fondo text-texto font-sans antialiased; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+}
+
+@layer components {
+  input, select, textarea { @apply w-full min-h-10 rounded-lg border border-borde bg-panel-2 px-3 py-2 text-base text-texto sm:text-sm; }
+  input::placeholder { color: var(--suave); }
+  input[type='checkbox'], input[type='radio'] { @apply w-4 h-4 min-h-0 accent-acento; }
+  label { @apply block text-sm font-medium; }
+  label > input:not([type='checkbox'], [type='radio']), label > select { @apply mt-1.5 font-normal; }
+  .btn { @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-acento px-4 py-2 text-sm font-semibold text-sobre-acento hover:bg-acento-hover disabled:cursor-wait disabled:opacity-60; }
+  .btn-2 { @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-borde bg-panel px-3 py-2 text-sm font-medium hover:bg-panel-2 disabled:cursor-wait disabled:opacity-60; }
+  .card { @apply rounded-2xl border border-borde bg-panel p-5; }
+  .chip { @apply inline-flex items-center gap-2 rounded-lg border border-borde bg-panel px-3 py-2 text-sm hover:border-acento; }
+  .chip-on { @apply border-acento bg-acento-tinte; }
+  .tabla { @apply w-full text-left text-sm; }
+  .tabla th { @apply border-b border-borde px-4 py-3 text-xs font-semibold text-suave; }
+  .tabla td { @apply border-b border-borde px-4 py-3 align-middle; }
+  .tabla tr:last-child td { @apply border-b-0; }
+}
+/* Franja de barbería: el único adorno de la marca. */
+.franja { background: repeating-linear-gradient(135deg, #ea8a2e 0 14px, #f4f4f5 14px 28px, #171718 28px 42px); }

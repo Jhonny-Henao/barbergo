@@ -1,0 +1,70 @@
+-- Prueba de la migración en un PostgreSQL local VACÍO (no usar en Supabase).
+-- Uso:  psql -d base_vacia -f tests/base_de_datos.sql     (desde la raíz del proyecto)
+\set ON_ERROR_STOP on
+create schema auth; create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
+create role anon; create role authenticated; create role service_role bypassrls;
+\i supabase/migrations/001_esquema.sql
+grant usage on schema auth to authenticated, anon;
+
+insert into auth.users select ('00000000-0000-4000-8000-00000000000'||i)::uuid from generate_series(1,3) i;
+insert into perfiles(id,nombre) select id,'u' from auth.users;
+insert into barberias(id,slug,nombre,whatsapp) values
+ ('10000000-0000-4000-8000-000000000001','uno','Uno','+573000000001'),
+ ('10000000-0000-4000-8000-000000000002','dos','Dos','+573000000002');
+insert into equipo(id,barberia_id,usuario_id,rol,nombre_publico) values
+ ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','admin','A'),
+ ('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','barbero','B'),
+ ('20000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003','admin','C');
+insert into servicios(id,barberia_id,nombre,duracion_min,precio) values ('30000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Corte',40,20000);
+insert into clientes(id,barberia_id,nombre) values ('40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Sin cita');
+
+create function cita(t timestamptz) returns void language sql as $$
+ insert into citas(barberia_id,equipo_id,servicio_id,cliente_id,inicio,fin,precio,comision_pct)
+ values ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001',t,t+interval '40 min',20000,50) $$;
+select cita('2027-01-05 10:00-05');
+do $$ begin perform cita('2027-01-05 10:20-05'); raise exception 'FALLO: permitió citas cruzadas';
+ exception when exclusion_violation then raise notice 'OK cruce rechazado'; end $$;
+
+set role anon;
+do $$ begin perform 1 from citas; raise exception 'FALLO: anónimo lee citas';
+ exception when insufficient_privilege then raise notice 'OK anónimo sin acceso'; end $$;
+reset role; set role authenticated;
+
+set app.uid='00000000-0000-4000-8000-000000000003';
+do $$ begin assert (select count(*) from citas)=0 and (select count(*) from clientes)=0, 'FALLO: otra barbería ve datos'; raise notice 'OK aislamiento'; end $$;
+
+set app.uid='00000000-0000-4000-8000-000000000002';
+update citas set precio=1;
+update perfiles set es_superadmin=true;
+do $$ begin assert (select precio from citas)=20000, 'FALLO: barbero cambió precio';
+ assert not es_superadmin(), 'FALLO: se volvió superadmin'; raise notice 'OK barbero limitado'; end $$;
+select marcar_cita((select id from citas),'completada','nequi',2000);
+
+set app.uid='00000000-0000-4000-8000-000000000001';
+delete from citas;
+do $$ begin assert (select count(*) from citas where estado='completada')=1, 'FALLO: cita borrada o sin completar'; raise notice 'OK no se borran citas'; end $$;
+
+-- ── Migración 002: liquidaciones ──
+reset role;
+\i supabase/migrations/002_dinero.sql
+set role authenticated;
+set app.uid='00000000-0000-4000-8000-000000000001';
+insert into adelantos(barberia_id,equipo_id,monto,fecha) values ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002',5000,'2027-01-01');
+set app.uid='00000000-0000-4000-8000-000000000002';
+do $$ begin perform liquidar('20000000-0000-4000-8000-000000000002','2027-01-01','2027-01-31'); raise exception 'FALLO: barbero liquidó';
+ exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK barbero no liquida'; end $$;
+set app.uid='00000000-0000-4000-8000-000000000001';
+select liquidar('20000000-0000-4000-8000-000000000002','2027-01-01','2027-01-31');
+-- 20.000 x 50 % + 2.000 propina - 5.000 adelanto = 7.000
+do $$ begin assert (select total from liquidaciones)=7000, 'FALLO: total mal calculado'; raise notice 'OK total 7000'; end $$;
+do $$ begin perform liquidar('20000000-0000-4000-8000-000000000002','2027-01-01','2027-01-31'); raise exception 'FALLO: liquidó dos veces';
+ exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK no liquida dos veces'; end $$;
+do $$ begin update liquidaciones set total=1; raise exception 'FALLO: cambió total';
+ exception when insufficient_privilege then raise notice 'OK total protegido'; end $$;
+select anular_liquidacion((select id from liquidaciones));
+do $$ begin assert (select count(*) from liquidaciones)=0 and (select count(*) from citas where liquidacion_id is not null)=0, 'FALLO: anular'; raise notice 'OK anular libera'; end $$;
+select liquidar('20000000-0000-4000-8000-000000000002','2027-01-01','2027-01-31');
+update liquidaciones set pagada_en=now();
+do $$ begin perform anular_liquidacion((select id from liquidaciones)); raise exception 'FALLO: anuló pagada';
+ exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK pagada no se anula'; end $$;

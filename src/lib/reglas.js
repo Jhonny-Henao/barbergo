@@ -1,0 +1,24 @@
+export const MAX_CITAS_ACTIVAS = 2;
+export const DIAS_MAXIMOS = 30;
+export const HORAS_PARA_CANCELAR = 2;
+
+/** Devuelve 'activa' | 'por_vencer' | 'en_gracia' | 'suspendida'. Fechas 'YYYY-MM-DD'. */
+export function estadoSuscripcion(susc, hoy) {
+  if (!susc) return 'suspendida';
+  const dias = Math.round((Date.parse(susc.vence_el) - Date.parse(hoy)) / 86400000);
+  if (dias > 7) return 'activa';
+  if (dias >= 0) return 'por_vencer';
+  return -dias <= susc.dias_gracia ? 'en_gracia' : 'suspendida';
+}
+
+/** Celular colombiano a formato +57XXXXXXXXXX, o null si no es válido. */
+export function normalizarCelular(valor) {
+  const n = String(valor ?? '').replace(/\D/g, '');
+  if (/^3\d{9}$/.test(n)) return `+57${n}`;
+  if (/^573\d{9}$/.test(n)) return `+${n}`;
+  return null;
+}
+
+export const pesos = (n) => '$' + Math.round(n).toLocaleString('es-CO');
+export const comision = (cita) => Math.round((cita.precio * cita.comision_pct) / 100);
+export const ganancia = (cita) => comision(cita) + (cita.propina ?? 0);

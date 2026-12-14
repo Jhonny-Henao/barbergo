@@ -102,3 +102,15 @@ Los nombres de los menús pueden variar un poco en cada servicio.
 ## H. Antibot (opcional, recomendado al abrir al público)
 En Cloudflare → Turnstile crea un widget para tu dominio y pon `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`
 en `.env.local` y en Vercel. Sin ellas solo actúa el límite de intentos.
+
+## I. Avisos al barbero (gratis)
+1. En la carpeta del proyecto, **una sola vez**: `npx web-push generate-vapid-keys`
+2. Agrega a `.env.local` y a Vercel (Settings → Environment Variables):
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = la Public Key
+   - `VAPID_PRIVATE_KEY` = la Private Key (secreta)
+   - `VAPID_SUBJECT` = `mailto:` seguido de tu correo
+3. En Vercel haz **Redeploy**.
+4. El barbero entra a **Mi agenda** → **Activar avisos** → **Probar**, en cada celular donde quiera recibirlos.
+   - Android: con Chrome. Puede instalar la app desde el menú → "Agregar a pantalla principal".
+   - iPhone (iOS 16.4 o superior): primero Compartir → **Agregar a inicio**, abrir desde ese ícono y ahí activar.
+5. Si cambias las llaves, todos deben volver a activar los avisos.

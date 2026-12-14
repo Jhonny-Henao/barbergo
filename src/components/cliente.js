@@ -38,10 +38,16 @@ export function CargandoEnlace() {
   return pending ? <Girando tam={14} /> : null;
 }
 
+// Al salir, este dispositivo deja de recibir los avisos de quien salió.
+function apagarAvisos() {
+  navigator.serviceWorker?.getRegistration()
+    .then((r) => r?.pushManager?.getSubscription()).then((s) => s?.unsubscribe()).catch(() => {});
+}
+
 export function BotonSalir({ children }) {
   const { pending } = useFormStatus();
   return (
-    <button className="text-suave hover:text-texto" disabled={pending} aria-label="Cerrar sesión" title="Cerrar sesión">
+    <button className="text-suave hover:text-texto" disabled={pending} onClick={apagarAvisos} aria-label="Cerrar sesión" title="Cerrar sesión">
       {pending ? <Girando tam={18} /> : children}
     </button>
   );

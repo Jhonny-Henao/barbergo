@@ -10,7 +10,7 @@ const base = { fecha, duracion: 40, horarios, ocupados: [], ahora: aInstante('20
 const horas = (r) => r.map((d) => d.toISOString().slice(11, 16));
 
 test('genera horas dentro del horario (UTC = Colombia + 5)', () => {
-  assert.deepEqual(horas(horasLibres(base)), ['14:00', '14:20', '14:40', '15:00', '15:20']);
+  assert.deepEqual(horas(horasLibres(base)), ['14:00', '14:40', '15:20']);
 });
 test('no ofrece horas que se cruzan con una cita', () => {
   const ocupados = [{ inicio: aInstante(fecha, '09:40'), fin: aInstante(fecha, '10:20') }];
@@ -42,4 +42,22 @@ test('celulares, fechas y ganancia', () => {
 test('el CSV no deja pasar fórmulas', async () => {
   const { aCSV } = await import('../src/lib/csv.js');
   assert.equal(aCSV([['=1+1', 'a"b', 5]]), '\uFEFF"\'=1+1";"a""b";"5"');
+});
+
+test('las horas van según la duración del servicio', () => {
+  const nueve = { ...base, horarios: [{ ...horarios[0], hasta: '12:00:00' }] };
+  assert.deepEqual(horas(horasLibres({ ...nueve, duracion: 30 })), ['14:00', '14:30', '15:00', '15:30', '16:00', '16:30']);
+  assert.deepEqual(horas(horasLibres({ ...nueve, duracion: 60 })), ['14:00', '15:00', '16:00']);
+});
+test('después de una cita se sigue desde que termina', () => {
+  const ocupados = [{ inicio: aInstante(fecha, '09:00'), fin: aInstante(fecha, '09:37') }];
+  assert.deepEqual(horas(horasLibres({ ...base, duracion: 30, ocupados })), ['14:40', '15:10']);
+});
+test('solo se aceptan servicios de avisos conocidos', async () => {
+  const { destinoValido } = await import('../src/lib/push-destino.js');
+  assert.ok(destinoValido('https://fcm.googleapis.com/fcm/send/abc'));
+  assert.ok(destinoValido('https://web.push.apple.com/abc'));
+  for (const mala of ['http://fcm.googleapis.com/x', 'https://evilfcm.googleapis.com.attacker.com/x', 'https://localhost/x', 'https://fcm.googleapis.com:8080/x', 'no-es-url']) {
+    assert.ok(!destinoValido(mala), mala);
+  }
 });

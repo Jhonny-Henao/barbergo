@@ -24,22 +24,20 @@ Al cobrar: Vercel Pro o Hostinger. Guía en `docs/PASO_A_PASO.md`, secciones E y
 No le gustó el diseño "suave". Referencia: dashboard oscuro con menú lateral, acento naranja, tarjetas y gráficas; con modo oscuro y claro.
 Usar los tokens de `src/app/globals.css` y los componentes de `src/components/` (no colores sueltos).
 
-## Dónde vamos (v0.4, 13 dic 2026)
-Código en el repo privado `barbergo` de Jhonny (su GitHub no está conectado al chat: se le entregan los archivos
-cambiados en un zip que descomprime sobre su carpeta, y él hace commit y push). Ver tabla del README.
-v0.3: contraseñas, límite de intentos, `/privacidad` (requiere `003_seguridad.sql`).
-v0.4: indicadores de carga, menos consultas de sesión, reprogramar, pasar cita, reporte CSV (sin migración nueva).
-No se ha confirmado que haya aplicado 003 ni probado v0.3/v0.4.
+## Dónde vamos (v0.5, 14 dic 2026)
+Código en el repo privado `barbergo` de Jhonny, **ya desplegado en Vercel y funcionando** (v0.4).
+Su GitHub no está conectado al chat: se le entregan los archivos cambiados en un zip que descomprime sobre su
+carpeta, y él hace commit y push. Ver tabla del README.
+v0.5: horas según la duración del servicio; app instalable y avisos push (requiere 3 variables VAPID, sección I
+de la guía; sin migración nueva). Falta que pruebe los avisos en un celular real.
 
 ## Siguiente paso, en orden
-1. Corregir lo que reporte al probar.
-2. Si sigue lento: confirmar que la región de funciones en Vercel coincide con la de Supabase, y que el proyecto usa
-   claves JWT asimétricas (Supabase → JWT Keys). En `npm run dev` la primera visita a cada página siempre tarda.
-3. Desde el 15 dic 2026: actualizar Next.js por el parche de seguridad (`npm install next@latest`, build y test).
-4. App instalable (PWA) y notificaciones push al barbero cuando le reservan, reprograman o cancelan.
-5. WhatsApp Cloud API (validar políticas de Meta; desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002).
-6. Antes de cobrar: revisión legal de `/privacidad`, suspensión reforzada en la base, respaldos, Supabase Pro,
-   Vercel Pro o Hostinger. Piloto con una barbería real.
+1. Corregir lo que reporte al probar (sobre todo los avisos en Android y iPhone).
+2. Desde el 15 dic 2026: actualizar Next.js por el parche de seguridad (`npm install next@latest`, build y test).
+3. Precio distinto por barbero para un mismo servicio (hoy él crea el servicio repetido): proponer y confirmar.
+4. WhatsApp Cloud API (validar políticas de Meta; desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002).
+5. Antes de cobrar: revisión legal de `/privacidad`, suspensión reforzada en la base, respaldos, Supabase Pro,
+   Vercel Pro o Hostinger, proyecto `barbergo-prod` aparte. Piloto con una barbería real.
 
 ## Mensaje para abrir otro chat
 > Lee CONTINUAR.md y README.md del zip y sigue con el siguiente paso pendiente.

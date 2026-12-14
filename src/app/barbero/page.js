@@ -8,6 +8,8 @@ import { citasDelDia } from '@/lib/citas';
 import { pesos, ganancia } from '@/lib/reglas';
 import { fechaBogota, aInstante, esFecha } from '@/lib/tiempo';
 import { clienteSinCita } from './acciones';
+import { Avisos } from '@/components/Avisos';
+import { pushListo } from '@/lib/push';
 
 export default async function Barbero({ searchParams }) {
   const { db, barberiaId, miembro } = await exigirBarbero();
@@ -29,6 +31,7 @@ export default async function Barbero({ searchParams }) {
     <>
       <Titulo detalle={miembro.barberias.nombre}>Mi agenda</Titulo>
       <Aviso error={error} ok={ok} />
+      {pushListo() && <Avisos clave={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY} />}
       <div className="mb-4 grid grid-cols-2 gap-4">
         <Dato titulo="Ganado hoy" valor={pesos(total((mes ?? []).filter((c) => fechaBogota(new Date(c.inicio)) === hoy)))} nota="comisión y propinas" icono={Banknote} />
         <Dato titulo="Ganado este mes" valor={pesos(total(mes ?? []))} nota={`${mes?.length ?? 0} servicios`} icono={TrendingUp} />

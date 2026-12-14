@@ -6,6 +6,7 @@ import { citaPorToken, horasParaMover } from '@/lib/reprogramar';
 import { HORAS_PARA_CANCELAR } from '@/lib/reglas';
 import { fechaBogota } from '@/lib/tiempo';
 import { volver } from '@/lib/mensajes';
+import { avisarBarbero } from '@/lib/push';
 
 const tope = () => new Date(Date.now() + HORAS_PARA_CANCELAR * 3600000).toISOString();
 
@@ -15,6 +16,7 @@ export async function cancelar(formData) {
   const { data } = await clienteAdmin().from('citas').update({ estado: 'cancelada' })
     .eq('token_gestion', token.data).eq('estado', 'confirmada').gt('inicio', tope()).select('id');
   if (!data?.length) volver(`/cita/${token.data}`, 'error', `Solo puedes cancelar hasta ${HORAS_PARA_CANCELAR} horas antes. Llama a la barbería.`);
+  avisarBarbero(data[0].id, 'Cita cancelada');
   redirect(`/cita/${token.data}`);
 }
 
@@ -37,5 +39,6 @@ export async function reprogramar(formData) {
     .update({ inicio: inicio.toISOString(), fin: new Date(inicio.getTime() + duracion).toISOString() })
     .eq('id', cita.id).eq('estado', 'confirmada').gt('inicio', tope()).select('id');
   if (error || !data?.length) volver(ruta, 'error', error?.code === '23P01' ? 'Esa hora ya fue tomada, elige otra' : 'No se pudo reprogramar');
+  avisarBarbero(cita.id, 'Cita reprogramada');
   volver(ruta, 'ok', 'Cita reprogramada');
 }

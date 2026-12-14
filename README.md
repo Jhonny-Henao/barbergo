@@ -21,7 +21,7 @@ supabase/migrations       base de datos (cambios nuevos = archivo nuevo 002_, 00
 tests                     pruebas de lógica y de base de datos
 ```
 
-## Estado (13 dic 2026, v0.4)
+## Estado (13 dic 2026, v0.5)
 **Probado por Jhonny con Supabase real (v1):** login, superadmin y creación de la primera barbería.
 **Probado aquí:** compila; 6 pruebas de lógica; migraciones 001, 002 y 003 en PostgreSQL 16; diseño revisado con datos de ejemplo.
 **Sin probar contra Supabase real:** todo lo demás.
@@ -40,7 +40,8 @@ tests                     pruebas de lógica y de base de datos
 | Gastos, clientes con historial y notas | 🟡 |
 | Cambiar la propia contraseña | 🟡 |
 | Restablecer contraseña de admins y barberos | 🟡 |
-| PWA, notificaciones push, WhatsApp API | ⬜ |
+| App instalable y avisos al barbero (push) | 🟡 sin probar en un celular |
+| WhatsApp API | ⬜ |
 | Límite de intentos al reservar (migración 003) | 🟡 probado en la base |
 | Antibot Turnstile | 🟡 opcional, sin probar |
 | Política de privacidad (`/privacidad`) | 🟡 borrador, falta revisión legal |
@@ -48,3 +49,4 @@ tests                     pruebas de lógica y de base de datos
 | Reprogramar la cita desde el link | 🟡 |
 | Pasar una cita a otro barbero | 🟡 |
 | Reporte mensual de citas (CSV para Excel) | 🟡 |
+| Horas de reserva según la duración del servicio | 🟡 probado con pruebas automáticas |

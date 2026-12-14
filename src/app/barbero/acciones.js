@@ -6,11 +6,12 @@ import { guardarCita } from '@/lib/reservas';
 import { volver, validar } from '@/lib/mensajes';
 import { estadoSuscripcion, normalizarCelular } from '@/lib/reglas';
 import { fechaBogota } from '@/lib/tiempo';
+import { avisarBarbero } from '@/lib/push';
 
 const segura = (ruta) => (/^\/(barbero|admin\/citas)(\?fecha=\d{4}-\d{2}-\d{2})?$/.test(ruta) ? ruta : '/barbero');
 
 export async function marcarCita(formData) {
-  const { db } = await exigirBarbero();
+  const { db, user } = await exigirBarbero();
   const ruta = segura(String(formData.get('ruta')));
   const d = validar(z.object({
     id: z.uuid(), estado: z.enum(['completada', 'no_asistio', 'cancelada']),
@@ -20,6 +21,7 @@ export async function marcarCita(formData) {
   const cobrada = d.estado === 'completada';
   // La función de la base valida que la cita sea suya (o que sea admin).
   const { error } = await db.rpc('marcar_cita', { p_cita: d.id, p_estado: d.estado, p_pago: cobrada ? d.pago : null, p_propina: cobrada ? d.propina : 0 });
+  if (!error && d.estado === 'cancelada') avisarBarbero(d.id, 'Cita cancelada', { excepto: user.id });
   volver(ruta, error ? 'error' : 'ok', error ? 'No se pudo actualizar la cita' : 'Cita actualizada');
 }
 

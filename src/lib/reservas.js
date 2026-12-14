@@ -1,6 +1,7 @@
 import 'server-only';
 import { clienteAdmin } from './supabase/admin.js';
 import { horasLibres } from './disponibilidad.js';
+import { avisarBarbero } from './push.js';
 import { estadoSuscripcion, MAX_CITAS_ACTIVAS, DIAS_MAXIMOS } from './reglas.js';
 import { aInstante, fechaBogota, sumarDias } from './tiempo.js';
 
@@ -60,7 +61,8 @@ export async function guardarCita({ barberiaId, barbero, servicio, inicio, nombr
     barberia_id: barberiaId, equipo_id: barbero.id, servicio_id: servicio.id, cliente_id: id,
     inicio: inicio.toISOString(), fin: new Date(inicio.getTime() + servicio.duracion_min * 60000).toISOString(),
     precio: servicio.precio, comision_pct: barbero.comision_pct, origen,
-  }).select('token_gestion').single();
+  }).select('id, token_gestion').single();
   if (error) throw new Error(error.code === '23P01' ? 'Esa hora ya fue tomada, elige otra' : 'No se pudo guardar la cita');
+  if (origen === 'web') avisarBarbero(data.id, 'Nueva reserva');
   return data.token_gestion;
 }

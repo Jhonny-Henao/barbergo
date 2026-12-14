@@ -14,7 +14,7 @@ export async function proxy(request) {
       },
     },
   });
-  await supabase.auth.getUser();
+  await supabase.auth.getClaims();
   return respuesta;
 }
 

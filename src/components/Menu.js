@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { LayoutDashboard, CalendarDays, Users, Scissors, Clock, Contact, Wallet, Receipt, UserRound, Store, Menu as IconoMenu, X, LogOut, Zap } from 'lucide-react';
 import { salir } from '@/app/login/acciones';
-import { BotonTema } from './cliente';
+import { BotonTema, BotonSalir, CargandoEnlace } from './cliente';
 
 const ICONOS = { resumen: LayoutDashboard, citas: CalendarDays, barberos: Users, servicios: Scissors, horarios: Clock,
   clientes: Contact, liquidaciones: Wallet, gastos: Receipt, cuenta: UserRound, barberias: Store, agenda: CalendarDays };
@@ -33,7 +33,7 @@ export function Marco({ grupos, negocio, usuario, rol, children }) {
                 return (
                   <Link key={href} href={href} onClick={() => setAbierto(false)} aria-current={activo ? 'page' : undefined}
                     className={`mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${activo ? 'bg-acento-tinte text-acento' : 'text-suave hover:bg-panel-2 hover:text-texto'}`}>
-                    <Icono size={18} />{texto}
+                    <Icono size={18} />{texto}<span className="ml-auto"><CargandoEnlace /></span>
                   </Link>
                 );
               })}
@@ -43,7 +43,7 @@ export function Marco({ grupos, negocio, usuario, rol, children }) {
         <div className="flex items-center gap-3 border-t border-borde p-4">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-acento text-sm font-bold text-sobre-acento">{usuario.slice(0, 2).toUpperCase()}</span>
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{usuario}</p><p className="text-xs text-suave">{rol}</p></div>
-          <form action={salir}><button className="text-suave hover:text-texto" aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></button></form>
+          <form action={salir}><BotonSalir><LogOut size={18} /></BotonSalir></form>
         </div>
       </aside>
       <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-borde bg-fondo/95 px-4 backdrop-blur lg:px-8">

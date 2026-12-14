@@ -4,7 +4,7 @@ import { Titulo, Aviso, Campo, Dato, Seccion, Estado, Barras, Vacio } from '@/co
 import { Enviar, CampoClave } from '@/components/cliente';
 import { estadoSuscripcion, pesos } from '@/lib/reglas';
 import { fechaBogota, sumarDias, ultimosMeses } from '@/lib/tiempo';
-import { crearBarberia, registrarPago, cambiarEstadoBarberia } from './acciones';
+import { crearBarberia, registrarPago, cambiarEstadoBarberia, restablecerClaveAdmin } from './acciones';
 
 export default async function Super({ searchParams }) {
   const { db } = await exigirSuperadmin();
@@ -71,6 +71,17 @@ export default async function Super({ searchParams }) {
           </table>
         )}
       </Seccion>
+
+      {lista.length > 0 && (
+        <details className="card mb-4">
+          <summary className="cursor-pointer font-semibold">Cambiar contraseña de un admin</summary>
+          <form action={restablecerClaveAdmin} className="mt-5 grid gap-4 sm:grid-cols-3 sm:items-end">
+            <label>Barbería<select name="barberia_id">{lista.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}</select></label>
+            <CampoClave etiqueta="Contraseña nueva" name="clave" minLength={10} autoComplete="new-password" />
+            <Enviar className="btn-2">Cambiar contraseña</Enviar>
+          </form>
+        </details>
+      )}
 
       <details className="card" open={lista.length === 0}>
         <summary className="flex cursor-pointer items-center gap-2 font-semibold"><Plus size={18} className="text-acento" />Nueva barbería</summary>

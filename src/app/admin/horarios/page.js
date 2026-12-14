@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo, Vacio } from '@/components/ui';
-import { Enviar } from '@/components/cliente';
+import { Enviar, CargandoEnlace } from '@/components/cliente';
 import { hora, diaCorto, fechaBogota } from '@/lib/tiempo';
 import { guardarHorario, bloquear, quitarBloqueo } from './acciones';
 
@@ -25,7 +25,7 @@ export default async function Horarios({ searchParams }) {
       <Titulo detalle="De aquí salen las horas que ve el cliente">Horarios</Titulo>
       <Aviso error={error} ok={ok} />
       <div className="mb-3 flex flex-wrap gap-2">
-        {barberos?.map((b) => <Link key={b.id} href={`?barbero=${b.id}`} className={`chip ${b.id === actual?.id ? 'chip-on' : ''}`}>{b.nombre_publico}</Link>)}
+        {barberos?.map((b) => <Link key={b.id} href={`?barbero=${b.id}`} className={`chip ${b.id === actual?.id ? 'chip-on' : ''}`}>{b.nombre_publico}<CargandoEnlace /></Link>)}
       </div>
       {actual && (
         <>

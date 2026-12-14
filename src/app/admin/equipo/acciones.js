@@ -36,7 +36,22 @@ export async function actualizarBarbero(formData) {
   if (!activo) {
     const { count } = await db.from('citas').select('id', { count: 'exact', head: true })
       .eq('equipo_id', d.id).eq('estado', 'confirmada').gt('inicio', new Date().toISOString());
-    if (count) volver(RUTA, 'error', `Guardado, pero tiene ${count} citas pendientes: cancélalas en Citas y avisa a los clientes`);
+    if (count) volver(RUTA, 'error', `Guardado, pero tiene ${count} citas pendientes: pásalas a otro barbero o cancélalas en Citas, y avisa a los clientes`);
   }
   volver(RUTA, 'ok', 'Guardado');
+}
+
+/** El admin cambia la clave de SUS barberos (no la de otros admins). */
+export async function restablecerClave(formData) {
+  const { barberiaId } = await exigirAdmin({ escribir: true });
+  const d = validar(z.object({ id: z.uuid(), clave: z.string().min(10, 'La contraseña debe tener 10 caracteres o más') }), formData, RUTA);
+  const db = clienteAdmin();
+  const { data: m } = await db.from('equipo').select('usuario_id, perfiles(es_superadmin)')
+    .eq('id', d.id).eq('barberia_id', barberiaId).eq('rol', 'barbero').maybeSingle();
+  if (!m || m.perfiles?.es_superadmin) volver(RUTA, 'error', 'No puedes cambiar esa contraseña');
+  // Si la persona también trabaja en otra barbería, solo ella puede cambiarla.
+  const { count } = await db.from('equipo').select('id', { count: 'exact', head: true }).eq('usuario_id', m.usuario_id);
+  if (count !== 1) volver(RUTA, 'error', 'No puedes cambiar esa contraseña');
+  const { error } = await db.auth.admin.updateUserById(m.usuario_id, { password: d.clave });
+  volver(RUTA, error ? 'error' : 'ok', error ? 'No se pudo cambiar' : 'Contraseña cambiada. Entrégasela en privado');
 }

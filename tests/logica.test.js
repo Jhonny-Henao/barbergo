@@ -38,3 +38,8 @@ test('celulares, fechas y ganancia', () => {
   assert.equal(fechaBogota(new Date('2027-01-05T03:00:00Z')), '2027-01-04');
   assert.equal(ganancia({ precio: 20000, comision_pct: 50, propina: 2000 }), 12000);
 });
+
+test('el CSV no deja pasar fórmulas', async () => {
+  const { aCSV } = await import('../src/lib/csv.js');
+  assert.equal(aCSV([['=1+1', 'a"b', 5]]), '\uFEFF"\'=1+1";"a""b";"5"');
+});

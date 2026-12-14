@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { Moon, Sun, Copy, Check, Eye, EyeOff } from 'lucide-react';
+import { useLinkStatus } from 'next/link';
+import { Moon, Sun, Copy, Check, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 
 export function BotonTema() {
   function cambiar() {
@@ -17,8 +18,33 @@ export function BotonTema() {
 
 /** Botón de formulario que se bloquea mientras envía (evita dobles registros). */
 export function Enviar({ children, className = 'btn', ...props }) {
+  const { pending, data } = useFormStatus();
+  // Con varios botones en el formulario, solo gira el que se oprimió.
+  const esEste = pending && (!props.name || data?.get(props.name) === props.value);
+  return (
+    <button {...props} className={className} disabled={pending} aria-busy={esEste}>
+      {esEste && <Girando />}{children}
+    </button>
+  );
+}
+
+export function Girando({ tam = 16 }) {
+  return <LoaderCircle size={tam} className="shrink-0 animate-spin" aria-hidden="true" />;
+}
+
+/** Va DENTRO de un <Link>: gira mientras la página nueva llega. */
+export function CargandoEnlace() {
+  const { pending } = useLinkStatus();
+  return pending ? <Girando tam={14} /> : null;
+}
+
+export function BotonSalir({ children }) {
   const { pending } = useFormStatus();
-  return <button {...props} className={className} disabled={pending}>{pending ? 'Un momento…' : children}</button>;
+  return (
+    <button className="text-suave hover:text-texto" disabled={pending} aria-label="Cerrar sesión" title="Cerrar sesión">
+      {pending ? <Girando tam={18} /> : children}
+    </button>
+  );
 }
 
 export function CampoClave({ etiqueta, ...props }) {

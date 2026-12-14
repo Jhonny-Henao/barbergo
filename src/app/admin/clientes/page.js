@@ -1,3 +1,4 @@
+import Form from 'next/form';
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Seccion, Vacio } from '@/components/ui';
 import { Enviar } from '@/components/cliente';
@@ -19,7 +20,7 @@ export default async function Clientes({ searchParams }) {
     <>
       <Titulo detalle="Historial y notas (se muestran hasta 100)">Clientes</Titulo>
       <Aviso error={error} ok={ok} />
-      <form className="mb-4 flex max-w-sm gap-2"><input name="q" defaultValue={buscar} placeholder="Buscar por nombre o celular" aria-label="Buscar" /><button className="btn-2">Buscar</button></form>
+      <Form action="" className="mb-4 flex max-w-sm gap-2"><input name="q" defaultValue={buscar} placeholder="Buscar por nombre o celular" aria-label="Buscar" /><Enviar className="btn-2">Buscar</Enviar></Form>
       <Seccion sinRelleno>
         {!data?.length ? <div className="p-5"><Vacio>{buscar ? 'Nadie coincide con la búsqueda.' : 'Los clientes aparecen aquí al reservar.'}</Vacio></div> : (
           <table className="tabla"><thead><tr><th>Cliente</th><th>Visitas</th><th>Última visita</th><th>Total</th><th>No asistió</th><th>Notas</th></tr></thead>

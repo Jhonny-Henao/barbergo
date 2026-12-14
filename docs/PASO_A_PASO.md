@@ -32,7 +32,7 @@ Dentro del proyecto:
 
 ## B. Crear la base de datos (Supabase)
 1. En supabase.com crea el proyecto `barbergo-dev` (región East US). Guarda la contraseña de la base.
-2. **SQL Editor** → ejecuta, en orden y una sola vez cada uno: `001_esquema.sql` y `002_dinero.sql` (carpeta `supabase/migrations`).
+2. **SQL Editor** → ejecuta, en orden y una sola vez cada uno: `001_esquema.sql`, `002_dinero.sql` y `003_seguridad.sql` (carpeta `supabase/migrations`).
 3. **Authentication**: desactiva el registro público de usuarios (*Allow new users to sign up*).
 4. **Project Settings → API Keys / Data API**: copia la URL, la *publishable key* y la *secret key*.
 
@@ -61,16 +61,27 @@ Dentro del proyecto:
 Si algo falla, copia el error completo de la terminal y pégalo en el chat junto con `CONTINUAR.md`.
 
 ## E. Subir a GitHub
-Crea en github.com un repositorio **privado** llamado `barbergo` (vacío) y en la carpeta:
+Crea en github.com un repositorio **privado** llamado `barbergo`, **vacío** (sin README). En la terminal, dentro de la carpeta:
 ```
 git init -b main
 git add .
-git status        # confirma que NO aparece .env.local
-git commit -m "Base de BarberGo"
+git check-ignore .env.local     # debe responder: .env.local
+git commit -m "BarberGo v0.2"
 git remote add origin https://github.com/TU-USUARIO/barbergo.git
 git push -u origin main
-git checkout -b dev
 ```
+Si git pide identificarte: `git config --global user.name "Tu nombre"` y `git config --global user.email "tu@correo"`, y repite el commit.
+
+Cada cambio posterior: `git add .` → `git commit -m "qué cambiaste"` → `git push`.
+
+## E2. Ensayos en Vercel (gratis, solo pruebas)
+El plan Hobby de Vercel es para uso personal **no comercial**: sirve para probar, no para cobrar a barberías.
+1. vercel.com → entra con GitHub → **Add New → Project** → importa `barbergo`.
+2. Framework: Next.js (lo detecta solo). No cambies los comandos.
+3. **Environment Variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
+   (los mismos de tu `.env.local`, apuntando al Supabase de pruebas).
+4. **Deploy**. Desde ahí, cada `git push` a `main` publica solo. Si cambias una variable, haz **Redeploy**.
+5. Usa solo datos de prueba: todavía no hay protección contra reservas falsas.
 
 ## F. Publicar en Hostinger (cuando la prueba D salga bien)
 1. Crea `barbergo-prod` en Supabase y repite B. Crea tu superadmin apuntando a producción.
@@ -80,3 +91,14 @@ git checkout -b dev
 5. Conecta el dominio y activa SSL.
 
 Los nombres de los menús pueden variar un poco en cada servicio.
+
+## G. Claves y archivos .env
+- `.env.local`: tus claves reales. Git lo ignora: **no tienes que borrarlo ni ocultarlo** antes de subir.
+- `.env.example`: plantilla con valores falsos. Sí se sube. No pongas claves ahí.
+- En Vercel las claves se escriben en **Settings → Environment Variables**.
+- Si una clave secreta llegó a GitHub: en Supabase → API Keys crea una nueva secret key, ponla en `.env.local` y en Vercel,
+  y **elimina la anterior**. Borrar el archivo en un commit posterior no basta, porque queda en el historial.
+
+## H. Antibot (opcional, recomendado al abrir al público)
+En Cloudflare → Turnstile crea un widget para tu dominio y pon `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`
+en `.env.local` y en Vercel. Sin ellas solo actúa el límite de intentos.

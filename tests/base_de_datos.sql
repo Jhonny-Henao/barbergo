@@ -68,3 +68,17 @@ select liquidar('20000000-0000-4000-8000-000000000002','2027-01-01','2027-01-31'
 update liquidaciones set pagada_en=now();
 do $$ begin perform anular_liquidacion((select id from liquidaciones)); raise exception 'FALLO: anuló pagada';
  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK pagada no se anula'; end $$;
+
+-- ── Migración 003: seguridad ──
+reset role;
+\i supabase/migrations/003_seguridad.sql
+set role authenticated;
+set app.uid='00000000-0000-4000-8000-000000000001';
+do $$ begin insert into equipo(barberia_id,usuario_id,nombre_publico) values ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000003','x');
+ raise exception 'FALLO: admin agregó un usuario ajeno'; exception when insufficient_privilege then raise notice 'OK admin no agrega usuarios'; end $$;
+do $$ begin update equipo set rol='admin'; raise exception 'FALLO: cambió roles'; exception when insufficient_privilege then raise notice 'OK rol protegido'; end $$;
+update equipo set comision_pct=60 where id='20000000-0000-4000-8000-000000000002';
+do $$ begin assert (select comision_pct from equipo where id='20000000-0000-4000-8000-000000000002')=60, 'FALLO: comisión'; raise notice 'OK admin edita comisión'; end $$;
+do $$ begin perform permitir('x',1,60); raise exception 'FALLO: usuario llamó permitir'; exception when insufficient_privilege then raise notice 'OK permitir solo servidor'; end $$;
+reset role; set role service_role;
+do $$ begin assert permitir('k',2,60) and permitir('k',2,60) and not permitir('k',2,60), 'FALLO: límite'; raise notice 'OK límite de intentos'; end $$;

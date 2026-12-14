@@ -1,3 +1,4 @@
+import Form from 'next/form';
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo, Seccion, Vacio } from '@/components/ui';
 import { Enviar } from '@/components/cliente';
@@ -30,7 +31,7 @@ export default async function Gastos({ searchParams }) {
           </form>
         </Seccion>
         <div className="lg:col-span-2">
-          <form className="mb-4 flex max-w-xs gap-2"><input type="month" name="mes" defaultValue={mes} aria-label="Mes" /><button className="btn-2">Ver</button></form>
+          <Form action="" className="mb-4 flex max-w-xs gap-2"><input type="month" name="mes" defaultValue={mes} aria-label="Mes" /><Enviar className="btn-2">Ver</Enviar></Form>
           <Seccion sinRelleno>
             {!data?.length ? <div className="p-5"><Vacio>No hay gastos en este mes.</Vacio></div> : (
               <table className="tabla"><thead><tr><th>Fecha</th><th>Categoría</th><th>Monto</th><th></th></tr></thead>

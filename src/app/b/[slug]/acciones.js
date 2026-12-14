@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { barberiaPublica, horasDisponibles, guardarCita } from '@/lib/reservas';
 import { volver, validar } from '@/lib/mensajes';
+import { revisarAbuso } from '@/lib/antiabuso';
 import { normalizarCelular } from '@/lib/reglas';
 import { esFecha, fechaBogota } from '@/lib/tiempo';
 
@@ -31,6 +32,9 @@ export async function reservar(formData) {
   if (fechaBogota(inicio) !== d.fecha) volver(ruta, 'error', 'Hora no válida');
   const libres = await horasDisponibles({ barberiaId: b.id, barberoId: barbero.id, duracion: servicio.duracion_min, fecha: d.fecha });
   if (!libres.some((h) => h.getTime() === inicio.getTime())) volver(ruta, 'error', 'Esa hora ya no está disponible');
+
+  const rechazo = await revisarAbuso({ celular: normalizarCelular(d.celular), captcha: formData.get('cf-turnstile-response') });
+  if (rechazo) volver(ruta, 'error', rechazo);
 
   let token; let fallo;
   try {

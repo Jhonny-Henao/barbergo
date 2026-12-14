@@ -16,26 +16,37 @@
 - Hora fija de Colombia (UTC-5) en el MVP. Máximo 2 citas activas por celular. Cancelar hasta 2 h antes.
 - Cobro de suscripción manual (Nequi); 1 mes = 30 días; 3 días de gracia.
 
+## Alojamiento (13 dic 2026)
+Aún sin presupuesto para Hostinger: se ensaya en **Vercel Hobby** (solo pruebas, no comercial) con Supabase de pruebas.
+Al cobrar: Vercel Pro o Hostinger. Guía en `docs/PASO_A_PASO.md`, secciones E y E2. El código va al repo privado `barbergo`.
+
 ## Diseño (pedido explícito de Jhonny)
 No le gustó el diseño "suave". Referencia: dashboard oscuro con menú lateral, acento naranja, tarjetas y gráficas; con modo oscuro y claro.
 Usar los tokens de `src/app/globals.css` y los componentes de `src/components/` (no colores sueltos).
 
-## Dónde vamos (v0.2)
-Ver tabla del README. Jhonny ya conectó Supabase (`.env.local`), entró y creó una barbería con la v1.
-Falta que aplique `002_dinero.sql` y pruebe lo nuevo.
+## Dónde vamos (v0.4, 13 dic 2026)
+Código en el repo privado `barbergo` de Jhonny (su GitHub no está conectado al chat: se le entregan los archivos
+cambiados en un zip que descomprime sobre su carpeta, y él hace commit y push). Ver tabla del README.
+v0.3: contraseñas, límite de intentos, `/privacidad` (requiere `003_seguridad.sql`).
+v0.4: indicadores de carga, menos consultas de sesión, reprogramar, pasar cita, reporte CSV (sin migración nueva).
+No se ha confirmado que haya aplicado 003 ni probado v0.3/v0.4.
 
 ## Siguiente paso, en orden
-1. Corregir lo que Jhonny reporte al probar (PASO_A_PASO, sección D) más: liquidaciones, gastos, clientes y cambio de contraseña.
-   Revisar sobre todo las consultas con relaciones anidadas.
-2. Actualizar Next.js: parche de seguridad anunciado para el 15 dic 2026 (`npm install next@latest`, build y test).
-3. Restablecer contraseñas desde la app (superadmin → admins; admin → sus barberos).
-4. Antes de publicar: Turnstile + límite por IP, política de privacidad, suspensión reforzada en la base, copias (Supabase Pro).
-5. Avisos: PWA y push; después WhatsApp Cloud API (validar políticas de Meta; desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002).
-6. Publicar en Hostinger y piloto con una barbería real.
+1. Corregir lo que reporte al probar.
+2. Si sigue lento: confirmar que la región de funciones en Vercel coincide con la de Supabase, y que el proyecto usa
+   claves JWT asimétricas (Supabase → JWT Keys). En `npm run dev` la primera visita a cada página siempre tarda.
+3. Desde el 15 dic 2026: actualizar Next.js por el parche de seguridad (`npm install next@latest`, build y test).
+4. App instalable (PWA) y notificaciones push al barbero cuando le reservan, reprograman o cancelan.
+5. WhatsApp Cloud API (validar políticas de Meta; desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002).
+6. Antes de cobrar: revisión legal de `/privacidad`, suspensión reforzada en la base, respaldos, Supabase Pro,
+   Vercel Pro o Hostinger. Piloto con una barbería real.
+
+## Mensaje para abrir otro chat
+> Lee CONTINUAR.md y README.md del zip y sigue con el siguiente paso pendiente.
 
 ## Antes de entregar cada cambio
 `npm test`, `npm run build`, y si cambió la base: `tests/base_de_datos.sql` en un PostgreSQL vacío.
-Los cambios de base van en una migración nueva (003_…); no editar 001 ni 002.
+Los cambios de base van en una migración nueva (004_…); no editar las ya aplicadas.
 
 ## Pendiente de Jhonny
 ¿Porcentaje, arriendo de silla o ambos? · Precios · Barbería piloto · Disponibilidad de barbergo.co y marca en la SIC.

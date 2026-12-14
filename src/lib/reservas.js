@@ -19,7 +19,7 @@ export async function barberiaPublica(slug) {
   return { ...b, abierta, barberos: barberos ?? [], servicios: servicios ?? [], cruces: cruces ?? [] };
 }
 
-export async function horasDisponibles({ barberiaId, barberoId, duracion, fecha }) {
+export async function horasDisponibles({ barberiaId, barberoId, duracion, fecha, excluirCita }) {
   const hoy = fechaBogota();
   if (fecha < hoy || fecha > sumarDias(hoy, DIAS_MAXIMOS)) return [];
   const db = clienteAdmin();
@@ -27,11 +27,11 @@ export async function horasDisponibles({ barberiaId, barberoId, duracion, fecha 
   const hasta = aInstante(sumarDias(fecha, 1), '00:00').toISOString();
   const [h, c, bl] = await Promise.all([
     db.from('horarios').select('dia_semana, desde, hasta').eq('barberia_id', barberiaId).eq('equipo_id', barberoId),
-    db.from('citas').select('inicio, fin').eq('equipo_id', barberoId).in('estado', ['confirmada', 'en_curso', 'completada']).lt('inicio', hasta).gt('fin', desde),
+    db.from('citas').select('id, inicio, fin').eq('equipo_id', barberoId).in('estado', ['confirmada', 'en_curso', 'completada']).lt('inicio', hasta).gt('fin', desde),
     db.from('bloqueos').select('inicio, fin').eq('equipo_id', barberoId).lt('inicio', hasta).gt('fin', desde),
   ]);
   if (h.error || c.error || bl.error) throw new Error('No se pudo consultar la agenda');
-  return horasLibres({ fecha, duracion, horarios: h.data, ocupados: [...c.data, ...bl.data] });
+  return horasLibres({ fecha, duracion, horarios: h.data, ocupados: [...c.data.filter((x) => x.id !== excluirCita), ...bl.data] });
 }
 
 async function clienteId(db, barberiaId, nombre, telefono) {

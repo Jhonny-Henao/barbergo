@@ -67,3 +67,14 @@ export async function cambiarEstadoBarberia(formData) {
   await clienteAdmin().from('barberias').update({ activa: formData.get('activa') === 'true' }).eq('id', String(formData.get('id')));
   revalidatePath('/super');
 }
+
+export async function restablecerClaveAdmin(formData) {
+  await exigirSuperadmin();
+  const d = validar(z.object({ barberia_id: z.uuid(), clave: z.string().min(10, 'La contraseña debe tener 10 caracteres o más') }), formData, '/super');
+  const db = clienteAdmin();
+  const { data } = await db.from('equipo').select('usuario_id, perfiles(es_superadmin)')
+    .eq('barberia_id', d.barberia_id).eq('rol', 'admin').limit(1).maybeSingle();
+  if (!data || data.perfiles?.es_superadmin) volver('/super', 'error', 'Esa barbería no tiene un admin al que cambiarle la contraseña');
+  const { error } = await db.auth.admin.updateUserById(data.usuario_id, { password: d.clave });
+  volver('/super', error ? 'error' : 'ok', error ? 'No se pudo cambiar' : 'Contraseña del admin cambiada. Entrégasela en privado');
+}

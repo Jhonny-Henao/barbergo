@@ -4,7 +4,7 @@ import { marcarCita } from '@/app/barbero/acciones';
 import { Estado, Vacio } from './ui';
 import { Enviar } from './cliente';
 
-export function ListaCitas({ citas, ruta, conBarbero = false }) {
+export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, fecha }) {
   if (!citas?.length) return <Vacio>No hay citas este día.</Vacio>;
   return citas.map((c) => (
     <div key={c.id} className="card mb-3">
@@ -31,6 +31,16 @@ export function ListaCitas({ citas, ruta, conBarbero = false }) {
           <Enviar className="btn-2" name="estado" value="no_asistio">No asistió</Enviar>
           <Enviar className="btn-2" name="estado" value="cancelada">Cancelar cita</Enviar>
         </form>
+      )}
+      {pasar && c.estado === 'confirmada' && barberos?.some((b) => b.id !== c.equipo_id) && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-suave">Pasar a otro barbero</summary>
+          <form action={pasar} className="mt-2 flex max-w-sm gap-2">
+            <input type="hidden" name="id" value={c.id} /><input type="hidden" name="fecha" value={fecha} />
+            <select name="barbero" aria-label="Barbero">{barberos.filter((b) => b.id !== c.equipo_id).map((b) => <option key={b.id} value={b.id}>{b.nombre_publico}</option>)}</select>
+            <Enviar className="btn-2">Pasar</Enviar>
+          </form>
+        </details>
       )}
     </div>
   ));

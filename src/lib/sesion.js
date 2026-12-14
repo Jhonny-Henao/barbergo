@@ -1,20 +1,24 @@
 import 'server-only';
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { clienteUsuario } from './supabase/server.js';
 import { estadoSuscripcion } from './reglas.js';
 import { fechaBogota } from './tiempo.js';
 
-export async function sesion() {
+// cache(): el marco y la página comparten la misma consulta dentro de una petición.
+export const sesion = cache(async () => {
   const db = await clienteUsuario();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) redirect('/login');
+  // getClaims valida la firma del token sin ir a Supabase cuando el proyecto usa claves asimétricas.
+  const { data: claims } = await db.auth.getClaims();
+  if (!claims?.claims) redirect('/login');
+  const user = { id: claims.claims.sub, email: claims.claims.email };
   const [{ data: perfil }, { data: miembros }] = await Promise.all([
     db.from('perfiles').select('nombre, es_superadmin').eq('id', user.id).maybeSingle(),
     db.from('equipo').select('id, rol, atiende_clientes, barberia_id, barberias(nombre, slug, activa)')
       .eq('usuario_id', user.id).eq('activo', true),
   ]);
   return { db, user, perfil, miembro: miembros?.[0] ?? null };
-}
+});
 
 export async function exigirSuperadmin() {
   const s = await sesion();

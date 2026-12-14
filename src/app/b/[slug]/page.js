@@ -3,14 +3,15 @@ import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { Scissors } from 'lucide-react';
 import { Aviso, Campo } from '@/components/ui';
-import { BotonTema, Enviar } from '@/components/cliente';
+import { BotonTema, Enviar, CargandoEnlace } from '@/components/cliente';
 import { barberiaPublica, horasDisponibles } from '@/lib/reservas';
 import { pesos, DIAS_MAXIMOS } from '@/lib/reglas';
 import { fechaBogota, sumarDias, hora, diaCorto, esFecha } from '@/lib/tiempo';
+import { Captcha } from '@/components/Captcha';
 import { reservar, olvidarme } from './acciones';
 
 function Opcion({ activa, children, ...sel }) {
-  return <Link href={`?${new URLSearchParams(sel)}`} scroll={false} className={`chip ${activa ? 'chip-on' : ''}`}>{children}</Link>;
+  return <Link href={`?${new URLSearchParams(sel)}`} scroll={false} className={`chip ${activa ? 'chip-on' : ''}`}>{children}<CargandoEnlace /></Link>;
 }
 
 export default async function Reserva({ params, searchParams }) {
@@ -79,7 +80,8 @@ export default async function Reserva({ params, searchParams }) {
             {Object.entries({ slug, barbero: barbero.id, servicio: servicio.id, fecha }).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <Campo etiqueta="Nombre" name="nombre" defaultValue={guardado.nombre} autoComplete="name" />
             <Campo etiqueta="Celular" name="celular" inputMode="tel" defaultValue={guardado.celular} autoComplete="tel" />
-            <label className="flex items-start gap-2 font-normal"><input type="checkbox" name="acepto" required /> Autorizo el uso de mi nombre y celular para gestionar mi cita (Ley 1581 de 2012).</label>
+            <label className="flex items-start gap-2 font-normal"><input type="checkbox" name="acepto" required /> Autorizo el uso de mi nombre y celular para gestionar mi cita (Ley 1581 de 2012). <a href="/privacidad" target="_blank" className="underline">Ver política</a></label>
+            {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && <Captcha clave={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />}
             <Enviar className="btn w-full">Reservar</Enviar>
           </form>
         )

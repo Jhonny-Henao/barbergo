@@ -10,7 +10,7 @@ export default function Privacidad() {
     ['Qué se guarda', 'Tu nombre, tu número de celular y el historial de tus citas (servicio, fecha, barbero y valor).'],
     ['Para qué se usan', 'Para agendar, cambiar o cancelar tu cita, avisarte sobre ella y llevar las cuentas de la barbería.'],
     ['Dónde se guardan', 'En proveedores de base de datos y alojamiento cuyos servidores pueden estar fuera de Colombia.'],
-    ['Cookie de reserva', 'Si reservas, este dispositivo recuerda tu nombre y celular para la próxima vez. Puedes borrarlo con el botón “No soy…” de la página de reserva.'],
+    ['Cookie de reserva', 'Si reservas, este dispositivo recuerda tu nombre, tu celular y tus citas para mostrártelas en “Mis citas”. Puedes borrarlo con el botón “No soy…” de la página de reserva.'],
     ['Tus derechos', 'Según la Ley 1581 de 2012 puedes conocer, actualizar, corregir y pedir que se borren tus datos, y retirar tu autorización.'],
   ];
   return (

@@ -61,3 +61,19 @@ test('solo se aceptan servicios de avisos conocidos', async () => {
     assert.ok(!destinoValido(mala), mala);
   }
 });
+
+test('agenda pública: marca los días sin cupo y agrupa por franja', async () => {
+  const { armarDias } = await import('../src/lib/agenda.js');
+  const dias = armarDias({ duracion: 60, horarios: [{ dia_semana: diaSemana(fecha), desde: '11:00', hasta: '20:00' }], ocupados: [], total: 3, ahora: aInstante('2027-01-04', '08:00') });
+  assert.equal(dias.length, 3);
+  assert.equal(dias[0].semana, 'Hoy');
+  assert.equal(dias[0].horas.length, 0);
+  assert.deepEqual([...new Set(dias[1].horas.map((h) => h.franja))], ['Mañana', 'Tarde', 'Noche']);
+});
+test('el calendario escapa comas y saltos de línea', async () => {
+  const { evento } = await import('../src/lib/ics.js');
+  const ics = evento({ id: '1', inicio: '2027-01-05T14:00:00Z', fin: '2027-01-05T14:30:00Z', titulo: 'a, b;c', detalle: 'x\nEND:VEVENT', lugar: 'z' });
+  assert.match(ics, /SUMMARY:a\\, b\\;c/);
+  assert.equal(ics.match(/^END:VEVENT/gm).length, 1);
+  assert.match(ics, /DTSTART:20270105T140000Z/);
+});

@@ -9,12 +9,13 @@ const aBytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g
 
 /** Activa en ESTE dispositivo los avisos de reservas. */
 export function Avisos({ clave }) {
-  const [estado, setEstado] = useState('cargando'); // no_soporta | bloqueado | apagado | activo
+  const [estado, setEstado] = useState('cargando'); // sin_llaves | no_soporta | bloqueado | apagado | activo
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState('');
 
   useEffect(() => {
     (async () => {
+      if (!clave) return setEstado('sin_llaves');
       if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return setEstado('no_soporta');
       if (Notification.permission === 'denied') return setEstado('bloqueado');
       try {
@@ -23,7 +24,7 @@ export function Avisos({ clave }) {
         setEstado(actual && await guardarDispositivo(actual.toJSON()) ? 'activo' : 'apagado');
       } catch { setEstado('apagado'); }
     })();
-  }, []);
+  }, [clave]);
 
   async function activar() {
     setOcupado(true); setMensaje('');
@@ -53,6 +54,7 @@ export function Avisos({ clave }) {
         {estado === 'activo' && 'Avisos activados en este dispositivo.'}
         {estado === 'apagado' && 'Recibe un aviso cuando te reserven, cambien o cancelen.'}
         {estado === 'bloqueado' && 'Los avisos están bloqueados. Permítelos en los ajustes del navegador para este sitio.'}
+        {estado === 'sin_llaves' && 'Avisos sin configurar: faltan las llaves VAPID en el servidor (guía, sección I).'}
         {estado === 'no_soporta' && 'Este navegador no permite avisos. En iPhone: Compartir → Agregar a inicio, y abre BarberGo desde ese ícono.'}
         {mensaje && <span className="block text-suave">{mensaje}</span>}
       </p>

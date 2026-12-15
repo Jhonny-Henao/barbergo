@@ -24,20 +24,30 @@ Al cobrar: Vercel Pro o Hostinger. Guía en `docs/PASO_A_PASO.md`, secciones E y
 No le gustó el diseño "suave". Referencia: dashboard oscuro con menú lateral, acento naranja, tarjetas y gráficas; con modo oscuro y claro.
 Usar los tokens de `src/app/globals.css` y los componentes de `src/components/` (no colores sueltos).
 
-## Dónde vamos (v0.5, 14 dic 2026)
-Código en el repo privado `barbergo` de Jhonny, **ya desplegado en Vercel y funcionando** (v0.4).
+## Dónde vamos (v0.6, 14 dic 2026)
+Código en el repo privado `barbergo` de Jhonny, desplegado en Vercel (barbergo-bay.vercel.app). Usa iPhone.
 Su GitHub no está conectado al chat: se le entregan los archivos cambiados en un zip que descomprime sobre su
 carpeta, y él hace commit y push. Ver tabla del README.
-v0.5: horas según la duración del servicio; app instalable y avisos push (requiere 3 variables VAPID, sección I
-de la guía; sin migración nueva). Falta que pruebe los avisos en un celular real.
+
+- v0.5: horas según la duración del servicio; app instalable y avisos push (3 variables VAPID, guía sección I).
+  No ha confirmado que los avisos le lleguen.
+- v0.6: reserva del cliente rediseñada a partir de la grabación que mandó de beunik.co (barbero con foto, servicio,
+  día, hora, confirmar), "Mis citas", fotos (Storage, bucket `fotos` se crea solo), Mi barbería, calendario.
+  Sin migración nueva. "Mis citas" solo muestra lo reservado desde ese celular (cookie con los tokens), a propósito:
+  por número de celular cualquiera podría ver citas ajenas.
+
+## Diseño del cliente
+Pidió que sea mucho mejor que beunik. Mantener: un solo recorrido, pocos toques, fotos grandes, tiquete de turno,
+franja de barbería, títulos con `.titular`.
 
 ## Siguiente paso, en orden
-1. Corregir lo que reporte al probar (sobre todo los avisos en Android y iPhone).
+1. Corregir lo que reporte al probar v0.6 (subir fotos, reservar, Mis citas) y los avisos en iPhone.
 2. Desde el 15 dic 2026: actualizar Next.js por el parche de seguridad (`npm install next@latest`, build y test).
-3. Precio distinto por barbero para un mismo servicio (hoy él crea el servicio repetido): proponer y confirmar.
-4. WhatsApp Cloud API (validar políticas de Meta; desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002).
-5. Antes de cobrar: revisión legal de `/privacidad`, suspensión reforzada en la base, respaldos, Supabase Pro,
-   Vercel Pro o Hostinger, proyecto `barbergo-prod` aparte. Piloto con una barbería real.
+3. Cuenta del cliente para ver sus citas en cualquier celular (código por WhatsApp: tiene costo; proponer primero).
+4. Precio distinto por barbero para un mismo servicio (hoy él crea el servicio repetido): proponer y confirmar.
+5. WhatsApp Cloud API (validar políticas de Meta; desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002).
+6. Antes de cobrar: revisión legal de `/privacidad` (actualizar: fotos y cookies de citas), suspensión reforzada en
+   la base, respaldos, Supabase Pro, Vercel Pro o Hostinger, proyecto `barbergo-prod` aparte. Piloto real.
 
 ## Mensaje para abrir otro chat
 > Lee CONTINUAR.md y README.md del zip y sigue con el siguiente paso pendiente.

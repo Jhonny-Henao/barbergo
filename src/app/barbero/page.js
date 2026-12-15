@@ -31,7 +31,7 @@ export default async function Barbero({ searchParams }) {
     <>
       <Titulo detalle={miembro.barberias.nombre}>Mi agenda</Titulo>
       <Aviso error={error} ok={ok} />
-      {pushListo() && <Avisos clave={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY} />}
+      <Avisos clave={pushListo() ? process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY : null} />
       <div className="mb-4 grid grid-cols-2 gap-4">
         <Dato titulo="Ganado hoy" valor={pesos(total((mes ?? []).filter((c) => fechaBogota(new Date(c.inicio)) === hoy)))} nota="comisión y propinas" icono={Banknote} />
         <Dato titulo="Ganado este mes" valor={pesos(total(mes ?? []))} nota={`${mes?.length ?? 0} servicios`} icono={TrendingUp} />

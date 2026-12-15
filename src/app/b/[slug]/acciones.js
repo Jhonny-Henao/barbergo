@@ -1,55 +1,68 @@
 'use server';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { barberiaPublica, horasDisponibles, guardarCita } from '@/lib/reservas';
-import { volver, validar } from '@/lib/mensajes';
+import { barberiaPublica, horasDisponibles, guardarCita, agendaPublica } from '@/lib/reservas';
 import { revisarAbuso } from '@/lib/antiabuso';
+import { recordar, olvidar } from '@/lib/dispositivo';
 import { normalizarCelular } from '@/lib/reglas';
-import { esFecha, fechaBogota } from '@/lib/tiempo';
+import { fechaBogota } from '@/lib/tiempo';
 
-export async function reservar(formData) {
-  const slug = String(formData.get('slug'));
-  if (!/^[a-z0-9-]{3,40}$/.test(slug)) redirect('/');
-  const ruta = `/b/${slug}?${new URLSearchParams({
-    barbero: String(formData.get('barbero')), servicio: String(formData.get('servicio')), fecha: String(formData.get('fecha')),
-  })}`;
-  const d = validar(z.object({
-    barbero: z.uuid(), servicio: z.uuid(), fecha: z.string().refine(esFecha, 'Fecha no válida'),
+const SLUG = /^[a-z0-9-]{3,40}$/;
+
+/** El barbero y el servicio deben ser de esta barbería y estar relacionados. */
+async function opcion(slug, barberoId, servicioId) {
+  if (!SLUG.test(slug)) return null;
+  const b = await barberiaPublica(slug);
+  if (!b?.abierta) return null;
+  const barbero = b.barberos.find((x) => x.id === barberoId);
+  const servicio = b.servicios.find((x) => x.id === servicioId);
+  if (!barbero || !servicio || !b.cruces.some((c) => c.equipo_id === barbero.id && c.servicio_id === servicio.id)) return null;
+  return { b, barbero, servicio };
+}
+
+export async function consultarAgenda(slug, barberoId, servicioId) {
+  const o = await opcion(String(slug), String(barberoId), String(servicioId));
+  if (!o) return { error: 'Esa opción ya no está disponible' };
+  try {
+    return { dias: await agendaPublica({ barberiaId: o.b.id, barberoId: o.barbero.id, duracion: o.servicio.duracion_min }) };
+  } catch (e) { return { error: e.message }; }
+}
+
+/** Devuelve { error, n } si no se pudo; si se pudo, lleva a la cita. */
+export async function reservar(previo, formData) {
+  const fallo = (error) => ({ error, n: (previo?.n ?? 0) + 1 });
+  const r = z.object({
+    slug: z.string().regex(SLUG), barbero: z.uuid(), servicio: z.uuid(),
     inicio: z.iso.datetime('Elige una hora'),
     nombre: z.string().trim().min(2, 'Escribe tu nombre').max(60),
     celular: z.string().refine(normalizarCelular, 'Escribe un celular válido (10 dígitos)'),
     acepto: z.literal('on', 'Debes autorizar el uso de tus datos'),
-  }), formData, ruta);
+  }).safeParse(Object.fromEntries(formData));
+  if (!r.success) return fallo(r.error.issues[0].message);
+  const d = r.data;
 
   // Todo se vuelve a validar en el servidor: nada del formulario se da por cierto.
-  const b = await barberiaPublica(slug);
-  if (!b?.abierta) volver(ruta, 'error', 'Esta barbería no está recibiendo reservas');
-  const barbero = b.barberos.find((x) => x.id === d.barbero);
-  const servicio = b.servicios.find((x) => x.id === d.servicio);
-  if (!barbero || !servicio || !b.cruces.some((c) => c.equipo_id === barbero.id && c.servicio_id === servicio.id)) volver(ruta, 'error', 'Opción no disponible');
+  const o = await opcion(d.slug, d.barbero, d.servicio);
+  if (!o) return fallo('Esa opción ya no está disponible');
   const inicio = new Date(d.inicio);
-  if (fechaBogota(inicio) !== d.fecha) volver(ruta, 'error', 'Hora no válida');
-  const libres = await horasDisponibles({ barberiaId: b.id, barberoId: barbero.id, duracion: servicio.duracion_min, fecha: d.fecha });
-  if (!libres.some((h) => h.getTime() === inicio.getTime())) volver(ruta, 'error', 'Esa hora ya no está disponible');
+  const libres = await horasDisponibles({ barberiaId: o.b.id, barberoId: o.barbero.id, duracion: o.servicio.duracion_min, fecha: fechaBogota(inicio) });
+  if (!libres.some((h) => h.getTime() === inicio.getTime())) return fallo('Esa hora ya no está disponible, elige otra');
 
-  const rechazo = await revisarAbuso({ celular: normalizarCelular(d.celular), captcha: formData.get('cf-turnstile-response') });
-  if (rechazo) volver(ruta, 'error', rechazo);
+  const telefono = normalizarCelular(d.celular);
+  const rechazo = await revisarAbuso({ celular: telefono, captcha: formData.get('cf-turnstile-response') });
+  if (rechazo) return fallo(rechazo);
 
-  let token; let fallo;
+  let token;
   try {
-    token = await guardarCita({ barberiaId: b.id, barbero, servicio, inicio, nombre: d.nombre, telefono: normalizarCelular(d.celular), origen: 'web' });
-  } catch (e) { fallo = e.message; }
-  if (fallo) volver(ruta, 'error', fallo);
+    token = await guardarCita({ barberiaId: o.b.id, barbero: o.barbero, servicio: o.servicio, inicio, nombre: d.nombre, telefono, origen: 'web' });
+  } catch (e) { return fallo(e.message); }
 
-  const store = await cookies();
-  store.set('bg_cliente', JSON.stringify({ nombre: d.nombre, celular: d.celular }),
-    { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 60 * 24 * 365, path: '/' });
-  redirect(`/cita/${token}`);
+  await recordar({ nombre: d.nombre, celular: d.celular, token });
+  redirect(`/cita/${token}?nueva=1`);
 }
 
 export async function olvidarme(formData) {
-  (await cookies()).delete('bg_cliente');
+  await olvidar();
   const slug = String(formData.get('slug'));
-  redirect(/^[a-z0-9-]{3,40}$/.test(slug) ? `/b/${slug}` : '/');
+  redirect(SLUG.test(slug) ? `/b/${slug}` : '/');
 }

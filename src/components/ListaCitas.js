@@ -8,15 +8,18 @@ export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, f
   if (!citas?.length) return <Vacio>No hay citas este día.</Vacio>;
   return citas.map((c) => (
     <div key={c.id} className="card mb-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="w-24 shrink-0 text-lg font-bold text-acento">{hora(c.inicio)}</p>
-        <div className="min-w-0 flex-1">
+      {/* Celular: hora y estado arriba; cliente y precio abajo. Pantalla ancha: todo en una fila. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[6rem_minmax(0,1fr)_auto_auto]">
+        <p className="order-1 whitespace-nowrap text-lg font-bold text-acento">{hora(c.inicio)}</p>
+        <div className="order-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:order-4">
+          <Estado valor={c.estado} />
+          {c.pago && <span className="text-xs text-suave">{c.pago}</span>}
+        </div>
+        <div className="order-3 col-span-2 min-w-0 break-words sm:order-2 sm:col-span-1">
           <p className="font-semibold">{c.clientes?.nombre}</p>
           <p className="text-sm text-suave">{c.servicios?.nombre}{conBarbero && ` con ${c.equipo?.nombre_publico}`}, {c.clientes?.telefono ?? 'sin celular'}</p>
         </div>
-        <p className="font-semibold tabular-nums">{pesos(c.precio)}</p>
-        <Estado valor={c.estado} />
-        {c.pago && <span className="text-xs text-suave">{c.pago}</span>}
+        <p className="order-4 col-span-2 font-semibold tabular-nums sm:order-3 sm:col-span-1">{pesos(c.precio)}</p>
       </div>
       {['confirmada', 'en_curso'].includes(c.estado) && (
         <form action={marcarCita} className="mt-4 flex flex-wrap gap-2 border-t border-borde pt-4">

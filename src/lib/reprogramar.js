@@ -7,7 +7,7 @@ import { HORAS_PARA_CANCELAR } from './reglas.js';
 export async function citaPorToken(token) {
   if (!/^[0-9a-f-]{36}$/i.test(token)) return null;
   const { data } = await clienteAdmin().from('citas')
-    .select('id, inicio, fin, estado, precio, barberia_id, equipo_id, servicios(nombre), equipo(nombre_publico), barberias(nombre, slug)')
+    .select('id, inicio, fin, estado, precio, barberia_id, equipo_id, servicios(nombre), equipo(nombre_publico, foto_url), barberias(nombre, slug, direccion)')
     .eq('token_gestion', token).maybeSingle();
   if (!data) return null;
   const cambiable = data.estado === 'confirmada'

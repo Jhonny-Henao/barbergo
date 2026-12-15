@@ -21,7 +21,7 @@ supabase/migrations       base de datos (cambios nuevos = archivo nuevo 002_, 00
 tests                     pruebas de lógica y de base de datos
 ```
 
-## Estado (13 dic 2026, v0.5)
+## Estado (13 dic 2026, v0.6)
 **Probado por Jhonny con Supabase real (v1):** login, superadmin y creación de la primera barbería.
 **Probado aquí:** compila; 6 pruebas de lógica; migraciones 001, 002 y 003 en PostgreSQL 16; diseño revisado con datos de ejemplo.
 **Sin probar contra Supabase real:** todo lo demás.
@@ -50,3 +50,8 @@ tests                     pruebas de lógica y de base de datos
 | Pasar una cita a otro barbero | 🟡 |
 | Reporte mensual de citas (CSV para Excel) | 🟡 |
 | Horas de reserva según la duración del servicio | 🟡 probado con pruebas automáticas |
+| Reserva del cliente rediseñada (un solo recorrido, días sin cupo, "Lo de siempre") | 🟡 probada con datos de ejemplo |
+| "Mis citas" en el celular del cliente | 🟡 |
+| Fotos de barberos y logo de la barbería | 🟡 sin probar con Supabase real |
+| Mi barbería (logo, dirección, link) | 🟡 |
+| Agregar la cita al calendario y cómo llegar | 🟡 |

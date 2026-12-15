@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter';
+import '@fontsource/barlow-condensed/700.css';
 import './globals.css';
 
 export const metadata = { title: 'BarberGo', description: 'Reservas y gestión para barberías' };

@@ -1,6 +1,8 @@
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo, Seccion } from '@/components/ui';
 import { Enviar, CampoClave } from '@/components/cliente';
+import { SubirFoto } from '@/components/SubirFoto';
+import { subirFotoBarbero } from '@/app/fotos';
 import { crearBarbero, actualizarBarbero, restablecerClave } from './acciones';
 
 export default async function Equipo({ searchParams }) {
@@ -14,6 +16,7 @@ export default async function Equipo({ searchParams }) {
       <Aviso error={error} ok={ok} />
       {data?.map((m) => (
         <div key={m.id}>
+        <div className="mb-2 mt-5"><SubirFoto accion={subirFotoBarbero} id={m.id} nombre={m.nombre_publico} foto={m.foto_url} /></div>
         <form action={actualizarBarbero} className="card mb-3 flex flex-wrap items-center gap-4">
           <input type="hidden" name="id" value={m.id} />
           <b className="w-full">{m.nombre_publico} {m.rol === 'admin' && '(admin)'}</b>

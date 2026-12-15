@@ -16,7 +16,7 @@ export async function Panel({ children }) {
     rol = 'Admin de barbería';
     grupos = [
       { titulo: 'Principal', enlaces: [e('/admin', 'Resumen', 'resumen'), e('/admin/citas', 'Citas', 'citas'), e('/barbero', 'Mi agenda', 'agenda'), e('/admin/clientes', 'Clientes', 'clientes')] },
-      { titulo: 'Negocio', enlaces: [e('/admin/equipo', 'Barberos', 'barberos'), e('/admin/servicios', 'Servicios', 'servicios'), e('/admin/horarios', 'Horarios', 'horarios')] },
+      { titulo: 'Negocio', enlaces: [e('/admin/barberia', 'Mi barbería', 'barberias'), e('/admin/equipo', 'Barberos', 'barberos'), e('/admin/servicios', 'Servicios', 'servicios'), e('/admin/horarios', 'Horarios', 'horarios')] },
       { titulo: 'Dinero', enlaces: [e('/admin/liquidaciones', 'Liquidaciones', 'liquidaciones'), e('/admin/gastos', 'Gastos', 'gastos')] },
     ];
   } else {

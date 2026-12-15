@@ -24,30 +24,29 @@ Al cobrar: Vercel Pro o Hostinger. Guía en `docs/PASO_A_PASO.md`, secciones E y
 No le gustó el diseño "suave". Referencia: dashboard oscuro con menú lateral, acento naranja, tarjetas y gráficas; con modo oscuro y claro.
 Usar los tokens de `src/app/globals.css` y los componentes de `src/components/` (no colores sueltos).
 
-## Dónde vamos (v0.6, 14 dic 2026)
+## Dónde vamos (v0.7, 15 dic 2026)
 Código en el repo privado `barbergo` de Jhonny, desplegado en Vercel (barbergo-bay.vercel.app). Usa iPhone.
 Su GitHub no está conectado al chat: se le entregan los archivos cambiados en un zip que descomprime sobre su
-carpeta, y él hace commit y push. Ver tabla del README.
+carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES.md`: mantenerla al día en cada entrega.**
 
-- v0.5: horas según la duración del servicio; app instalable y avisos push (3 variables VAPID, guía sección I).
-  No ha confirmado que los avisos le lleguen.
-- v0.6: reserva del cliente rediseñada a partir de la grabación que mandó de beunik.co (barbero con foto, servicio,
-  día, hora, confirmar), "Mis citas", fotos (Storage, bucket `fotos` se crea solo), Mi barbería, calendario.
-  Sin migración nueva. "Mis citas" solo muestra lo reservado desde ese celular (cookie con los tokens), a propósito:
-  por número de celular cualquiera podría ver citas ajenas.
+- v0.5: horas según la duración; app instalable y avisos push (VAPID). En computador funcionan; iPhone sin confirmar.
+- v0.6: reserva del cliente rediseñada (grabación de beunik.co como referencia), "Mis citas", fotos, Mi barbería.
+  "Mis citas" solo muestra lo reservado desde ese celular (cookie con tokens), a propósito.
+- v0.7: **migración `004_cobro_automatico.sql` (debe ejecutarla en Supabase)**. Las citas vencidas se cobran solas
+  en efectivo (`cobro_auto`); se corrigen desde la cita mientras no estén liquidadas. Se cierran al cargar el panel
+  (`src/lib/cierre.js`, una vez por petición) y dentro de `liquidar`; no hay cron. Next.js 16.5.2.
 
 ## Diseño del cliente
 Pidió que sea mucho mejor que beunik. Mantener: un solo recorrido, pocos toques, fotos grandes, tiquete de turno,
 franja de barbería, títulos con `.titular`.
 
-## Siguiente paso, en orden
-1. Corregir lo que reporte al probar v0.6 (subir fotos, reservar, Mis citas) y los avisos en iPhone.
-2. Desde el 15 dic 2026: actualizar Next.js por el parche de seguridad (`npm install next@latest`, build y test).
-3. Cuenta del cliente para ver sus citas en cualquier celular (código por WhatsApp: tiene costo; proponer primero).
-4. Precio distinto por barbero para un mismo servicio (hoy él crea el servicio repetido): proponer y confirmar.
-5. WhatsApp Cloud API (validar políticas de Meta; desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002).
-6. Antes de cobrar: revisión legal de `/privacidad` (actualizar: fotos y cookies de citas), suspensión reforzada en
-   la base, respaldos, Supabase Pro, Vercel Pro o Hostinger, proyecto `barbergo-prod` aparte. Piloto real.
+## Siguiente paso
+Ver `PENDIENTES.md` (lista en orden). Primero corregir lo que Jhonny reporte al probar.
+
+## Qué pasarle a otro chat
+Lo mejor: el zip completo del proyecto (sin `node_modules`, `.next` ni `.env.local`) y el mensaje de abajo.
+Si el chat no admite zip, lo mínimo: `README.md`, `CONTINUAR.md`, `PENDIENTES.md`, `CLAUDE.md`, `package.json`,
+`supabase/migrations/*.sql` y solo los archivos de `src/` de lo que se vaya a tocar. Nunca pegar claves.
 
 ## Mensaje para abrir otro chat
 > Lee CONTINUAR.md y README.md del zip y sigue con el siguiente paso pendiente.

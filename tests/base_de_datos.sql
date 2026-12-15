@@ -82,3 +82,36 @@ do $$ begin assert (select comision_pct from equipo where id='20000000-0000-4000
 do $$ begin perform permitir('x',1,60); raise exception 'FALLO: usuario llamó permitir'; exception when insufficient_privilege then raise notice 'OK permitir solo servidor'; end $$;
 reset role; set role service_role;
 do $$ begin assert permitir('k',2,60) and permitir('k',2,60) and not permitir('k',2,60), 'FALLO: límite'; raise notice 'OK límite de intentos'; end $$;
+
+-- ── Migración 004: cobro automático ──
+reset role;
+\i supabase/migrations/004_cobro_automatico.sql
+select cita('2026-01-05 10:00-05');       -- ya pasó
+select cita('2026-02-05 10:00-05');       -- ya pasó
+select cita('2037-03-01 10:00-05');       -- futura
+set role service_role;
+do $$ begin assert cerrar_vencidas('10000000-0000-4000-8000-000000000001') = 2, 'FALLO: no cerró las vencidas';
+ assert (select estado from citas where inicio='2037-03-01 10:00-05') = 'confirmada', 'FALLO: cerró una futura';
+ assert (select count(*) from citas where cobro_auto and pago='efectivo' and estado='completada') = 2, 'FALLO: marcas';
+ raise notice 'OK cobro automático solo de las vencidas'; end $$;
+reset role; set role authenticated;
+set app.uid='00000000-0000-4000-8000-000000000001';
+do $$ begin perform cerrar_vencidas('10000000-0000-4000-8000-000000000001'); raise exception 'FALLO: usuario llamó cerrar_vencidas';
+ exception when insufficient_privilege then raise notice 'OK cerrar_vencidas solo servidor'; end $$;
+-- Corrección: no asistió
+select marcar_cita((select id from citas where inicio='2026-01-05 10:00-05'),'no_asistio',null,0);
+do $$ begin assert (select estado from citas where inicio='2026-01-05 10:00-05')='no_asistio'
+  and not (select cobro_auto from citas where inicio='2026-01-05 10:00-05')
+  and (select pago from citas where inicio='2026-01-05 10:00-05') is null, 'FALLO: corregir a no asistió'; raise notice 'OK corregir a no asistió'; end $$;
+-- Corrección: otro medio de pago y propina
+select marcar_cita((select id from citas where inicio='2026-02-05 10:00-05'),'completada','nequi',1000);
+do $$ begin assert (select pago from citas where inicio='2026-02-05 10:00-05')='nequi' and not (select cobro_auto from citas where inicio='2026-02-05 10:00-05'), 'FALLO: corregir pago'; raise notice 'OK corregir pago'; end $$;
+-- Liquidar cierra primero lo vencido
+reset role;
+select cita('2026-03-05 10:00-05');
+set role authenticated; set app.uid='00000000-0000-4000-8000-000000000001';
+select liquidar('20000000-0000-4000-8000-000000000002','2026-03-01','2026-03-31');
+-- 20.000 x 50 % = 10.000
+do $$ begin assert (select total from liquidaciones where desde='2026-03-01')=10000, 'FALLO: liquidar no incluyó la cita vencida'; raise notice 'OK liquidar incluye lo vencido'; end $$;
+do $$ begin perform marcar_cita((select id from citas where inicio='2026-03-05 10:00-05'),'no_asistio',null,0); raise exception 'FALLO: corrigió una liquidada';
+ exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK liquidada no se corrige'; end $$;

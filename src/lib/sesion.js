@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { cerrarVencidas } from './cierre.js';
 import { redirect } from 'next/navigation';
 import { clienteUsuario } from './supabase/server.js';
 import { estadoSuscripcion } from './reglas.js';
@@ -34,11 +35,13 @@ export async function exigirAdmin({ escribir = false } = {}) {
     .eq('barberia_id', s.miembro.barberia_id).maybeSingle();
   const estado = s.miembro.barberias.activa ? estadoSuscripcion(susc, fechaBogota()) : 'suspendida';
   if (escribir && estado === 'suspendida') redirect('/admin?error=Suscripción suspendida: el panel está en solo lectura');
+  await cerrarVencidas(s.miembro.barberia_id);
   return { ...s, barberiaId: s.miembro.barberia_id, susc, estado };
 }
 
 export async function exigirBarbero() {
   const s = await sesion();
   if (!s.miembro) redirect('/panel');
+  await cerrarVencidas(s.miembro.barberia_id);
   return { ...s, barberiaId: s.miembro.barberia_id };
 }

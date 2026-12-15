@@ -2,7 +2,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/barlow-condensed/700.css';
 import './globals.css';
 
-export const metadata = { title: 'BarberGo', description: 'Reservas y gestión para barberías' };
+export const metadata = { title: 'BarberGo', description: 'Reservas y gestión para barberías', appleWebApp: { capable: true, title: 'BarberGo', statusBarStyle: 'black-translucent' } };
 export const viewport = { width: 'device-width', initialScale: 1 };
 
 // Aplica el tema antes de pintar para que no parpadee. Oscuro por defecto.

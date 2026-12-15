@@ -114,3 +114,11 @@ en `.env.local` y en Vercel. Sin ellas solo actúa el límite de intentos.
    - Android: con Chrome. Puede instalar la app desde el menú → "Agregar a pantalla principal".
    - iPhone (iOS 16.4 o superior): primero Compartir → **Agregar a inicio**, abrir desde ese ícono y ahí activar.
 5. Si cambias las llaves, todos deben volver a activar los avisos.
+
+## J. Migración 004 y cobro automático
+En Supabase → SQL Editor, ejecuta **una vez** `supabase/migrations/004_cobro_automatico.sql`, **antes** de subir el código.
+Sin esa migración la app sigue funcionando, pero las citas no se cobran solas (queda un aviso en los registros de Vercel).
+
+## K. Avisos en iPhone
+Safari → tu página → Compartir → **Agregar a inicio** → abrir BarberGo desde el ícono nuevo → iniciar sesión →
+Mi agenda → **Activar avisos** → Permitir → Probar. Necesita iOS 16.4 o superior. Brave y Chrome en iPhone no sirven para el primer paso.

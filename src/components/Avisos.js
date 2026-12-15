@@ -55,7 +55,15 @@ export function Avisos({ clave }) {
         {estado === 'apagado' && 'Recibe un aviso cuando te reserven, cambien o cancelen.'}
         {estado === 'bloqueado' && 'Los avisos están bloqueados. Permítelos en los ajustes del navegador para este sitio.'}
         {estado === 'sin_llaves' && 'Avisos sin configurar: faltan las llaves VAPID en el servidor (guía, sección I).'}
-        {estado === 'no_soporta' && 'Este navegador no permite avisos. En iPhone: Compartir → Agregar a inicio, y abre BarberGo desde ese ícono.'}
+        {estado === 'no_soporta' && 'Para recibir avisos en iPhone hay que instalar BarberGo en tu pantalla de inicio:'}
+        {estado === 'no_soporta' && (
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-suave">
+            <li>Abre esta página en <b className="text-texto">Safari</b> (no en Brave ni Chrome).</li>
+            <li>Toca <b className="text-texto">Compartir</b> (cuadro con flecha) y luego <b className="text-texto">Agregar a inicio</b>.</li>
+            <li>Abre BarberGo desde el <b className="text-texto">ícono nuevo</b> e inicia sesión.</li>
+            <li>Entra a Mi agenda y toca <b className="text-texto">Activar avisos</b>.</li>
+          </ol>
+        )}
         {mensaje && <span className="block text-suave">{mensaje}</span>}
       </p>
       {estado === 'apagado' && <button type="button" className="btn" onClick={activar} disabled={ocupado}>{ocupado && <Girando />}Activar avisos</button>}

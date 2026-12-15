@@ -21,7 +21,7 @@ supabase/migrations       base de datos (cambios nuevos = archivo nuevo 002_, 00
 tests                     pruebas de lógica y de base de datos
 ```
 
-## Estado (13 dic 2026, v0.6)
+## Estado (13 dic 2026, v0.7)
 **Probado por Jhonny con Supabase real (v1):** login, superadmin y creación de la primera barbería.
 **Probado aquí:** compila; 6 pruebas de lógica; migraciones 001, 002 y 003 en PostgreSQL 16; diseño revisado con datos de ejemplo.
 **Sin probar contra Supabase real:** todo lo demás.
@@ -55,3 +55,8 @@ tests                     pruebas de lógica y de base de datos
 | Fotos de barberos y logo de la barbería | 🟡 sin probar con Supabase real |
 | Mi barbería (logo, dirección, link) | 🟡 |
 | Agregar la cita al calendario y cómo llegar | 🟡 |
+| Cobro automático al terminar la cita (migración 004) | 🟡 probado en la base |
+| Corregir un cobro: no asistió, medio de pago, propina | 🟡 |
+| Next.js 16.5.2 | ✅ |
+
+La lista completa de lo que falta está en [PENDIENTES.md](PENDIENTES.md).

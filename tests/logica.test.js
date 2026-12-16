@@ -79,7 +79,7 @@ test('el calendario escapa comas y saltos de línea', async () => {
 });
 
 // ── Vencimiento de suscripciones ──
-import { diasParaVencer, citaCambiable } from '../src/lib/reglas.js';
+import { diasParaVencer, citaCambiable, precioEfectivo } from '../src/lib/reglas.js';
 import { tipoRecordatorio, avisoVencimiento, mensajeCobro, enlaceWhatsApp } from '../src/lib/vencimiento.js';
 
 test('días para vencer', () => {
@@ -128,4 +128,12 @@ test('texto del banner de suscripción', () => {
   assert.match(textoSuscripcion('por_vencer', 0, '2026-12-15'), /vence hoy/);
   assert.match(textoSuscripcion('en_gracia', -1, '2026-12-14', 3), /2 días de gracia/);
   assert.match(textoSuscripcion('suspendida', -9, '2026-12-06'), /solo lectura/);
+});
+
+test('precio por barbero: el propio si existe, si no el general', () => {
+  const corte = { precio: 25000 };
+  assert.equal(precioEfectivo(corte, { precio: 35000 }), 35000);
+  assert.equal(precioEfectivo(corte, { precio: null }), 25000);
+  assert.equal(precioEfectivo(corte, undefined), 25000);
+  assert.equal(precioEfectivo(corte, { precio: 0 }), 0); // gratis también es un precio propio
 });

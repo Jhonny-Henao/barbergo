@@ -23,7 +23,13 @@ export async function guardarServicio(formData) {
   if (error) volver(RUTA, 'error', 'No se pudo guardar');
 
   await db.from('equipo_servicios').delete().eq('servicio_id', s.id).eq('barberia_id', barberiaId);
-  const filas = formData.getAll('barberos').map((equipo_id) => ({ barberia_id: barberiaId, servicio_id: s.id, equipo_id }));
+  // Precio propio de cada barbero (opcional): vacío o igual al general = usa el general.
+  const filas = formData.getAll('barberos').map((equipo_id) => {
+    const texto = String(formData.get(`precio_${equipo_id}`) ?? '').trim();
+    const propio = texto === '' ? null : z.coerce.number().int().min(0).safeParse(texto);
+    if (propio && !propio.success) volver(RUTA, 'error', 'El precio de cada barbero debe ser un número entero');
+    return { barberia_id: barberiaId, servicio_id: s.id, equipo_id, precio: propio && propio.data !== d.precio ? propio.data : null };
+  });
   if (filas.length) {
     const r = await db.from('equipo_servicios').insert(filas);
     if (r.error) volver(RUTA, 'error', 'No se pudieron asignar los barberos');

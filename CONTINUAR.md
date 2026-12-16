@@ -13,7 +13,7 @@
 - Seguridad por filas en la base. La clave secreta solo en servidor y siempre tras validar permisos.
 - Las citas no se borran: se cancelan. Precio y comisión se copian en cada cita.
 - Comisión por porcentaje (supuesto, por confirmar). Planes propuestos $29.900 / $59.900 / $99.900 (por confirmar).
-- Hora fija de Colombia (UTC-5) en el MVP. Máximo 2 citas activas por celular. Cancelar hasta 2 h antes.
+- Hora fija de Colombia (UTC-5) en el MVP. Máximo 2 citas activas por celular. Cancelar o reprogramar en línea hasta que la cita empieza.
 - Cobro de suscripción manual (Nequi); 1 mes = 30 días; 3 días de gracia.
 
 ## Alojamiento (13 dic 2026)
@@ -24,7 +24,7 @@ Al cobrar: Vercel Pro o Hostinger. Guía en `docs/PASO_A_PASO.md`, secciones E y
 No le gustó el diseño "suave". Referencia: dashboard oscuro con menú lateral, acento naranja, tarjetas y gráficas; con modo oscuro y claro.
 Usar los tokens de `src/app/globals.css` y los componentes de `src/components/` (no colores sueltos).
 
-## Dónde vamos (v0.7, 15 dic 2026)
+## Dónde vamos (v0.8, 15 dic 2026)
 Código en el repo privado `barbergo` de Jhonny, desplegado en Vercel (barbergo-bay.vercel.app). Usa iPhone.
 Su GitHub no está conectado al chat: se le entregan los archivos cambiados en un zip que descomprime sobre su
 carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES.md`: mantenerla al día en cada entrega.**
@@ -35,6 +35,22 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
 - v0.7: **migración `004_cobro_automatico.sql` (debe ejecutarla en Supabase)**. Las citas vencidas se cobran solas
   en efectivo (`cobro_auto`); se corrigen desde la cita mientras no estén liquidadas. Se cierran al cargar el panel
   (`src/lib/cierre.js`, una vez por petición) y dentro de `liquidar`; no hay cron. Next.js 16.5.2.
+
+- v0.8: **migración `005_superadmin.sql` (debe ejecutarla en Supabase) y variable `CRON_SECRET` en Vercel**.
+  `/super` muestra facturación por barbería (función SQL `facturacion_barberias`, solo superadmin) y "Por cobrar"
+  con enlace de WhatsApp; `/super/[id]` edita datos y suscripción, envía aviso, desactiva y elimina (función
+  `eliminar_barberia`, solo servidor, exige estar desactivada y escribir el link). Recordatorios: `vercel.json`
+  llama cada día a `/api/cron/recordatorios` (13:00 UTC = 8:00 Colombia; en Hobby corre dentro de esa hora);
+  avisa por push a los admins cuando faltan 3, 2 o 1 días (una sola vez) y el día del vencimiento, y se registra en
+  `recordatorios_suscripcion` para no repetir. Corre solo en producción, nunca por preview.
+  El cliente cambia o cancela hasta que la cita empieza (`HORAS_PARA_CANCELAR = 0`, `citaCambiable`).
+  Guía de salida a producción: `docs/SALIR_A_PRODUCCION.md`.
+
+- v0.8.1: **migración `006_precio_por_barbero.sql` (debe ejecutarla en Supabase)**. `equipo_servicios.precio` (null = precio
+  general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página pública, al reservar y en
+  "cliente sin cita"; la cita guarda ese precio. Se edita en Admin → Servicios.
+  **Cómo entregar cambios a Jhonny:** zip con una carpeta `cambios_vX/`; él corre `cp -r cambios_vX/. .` en la raíz del repo
+  y revisa `git status` (no debe haber líneas `deleted:`). Una vez un commit borró `package.json` por copiar mal.
 
 ## Diseño del cliente
 Pidió que sea mucho mejor que beunik. Mantener: un solo recorrido, pocos toques, fotos grandes, tiquete de turno,
@@ -53,7 +69,7 @@ Si el chat no admite zip, lo mínimo: `README.md`, `CONTINUAR.md`, `PENDIENTES.m
 
 ## Antes de entregar cada cambio
 `npm test`, `npm run build`, y si cambió la base: `tests/base_de_datos.sql` en un PostgreSQL vacío.
-Los cambios de base van en una migración nueva (004_…); no editar las ya aplicadas.
+Los cambios de base van en una migración nueva (006_…); no editar las ya aplicadas.
 
 ## Pendiente de Jhonny
 ¿Porcentaje, arriendo de silla o ambos? · Precios · Barbería piloto · Disponibilidad de barbergo.co y marca en la SIC.

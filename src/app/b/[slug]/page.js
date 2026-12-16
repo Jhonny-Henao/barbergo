@@ -4,6 +4,7 @@ import { BotonTema } from '@/components/cliente';
 import { Avatar } from '@/components/Avatar';
 import { barberiaPublica, misCitas } from '@/lib/reservas';
 import { leerDispositivo } from '@/lib/dispositivo';
+import { precioEfectivo } from '@/lib/reglas';
 import { Reserva } from './Reserva';
 
 export async function generateMetadata({ params }) {
@@ -22,8 +23,10 @@ export default async function Pagina({ params, searchParams }) {
   // Solo pasa al navegador lo que el cliente puede ver (nada de comisiones).
   const barberos = b.barberos.map((x) => ({
     id: x.id, nombre: x.nombre_publico, foto: x.foto_url,
-    servicios: b.servicios.filter((s) => b.cruces.some((c) => c.equipo_id === x.id && c.servicio_id === s.id))
-      .map((s) => ({ id: s.id, nombre: s.nombre, min: s.duracion_min, precio: s.precio })),
+    servicios: b.servicios.flatMap((s) => {
+      const cruce = b.cruces.find((c) => c.equipo_id === x.id && c.servicio_id === s.id);
+      return cruce ? [{ id: s.id, nombre: s.nombre, min: s.duracion_min, precio: precioEfectivo(s, cruce) }] : [];
+    }),
   })).filter((x) => x.servicios.length);
 
   return (

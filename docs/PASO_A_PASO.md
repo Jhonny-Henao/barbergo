@@ -137,3 +137,14 @@ Cómo funciona: cada mañana se revisa cuánto falta para cada vencimiento. Si f
 le llega un aviso al celular de los admins de esa barbería y a ti un resumen. Los admins que no tienen avisos activados salen
 marcados "sin avisos, escríbele": para ellos usa el botón **Cobrar por WhatsApp** de tu panel. El plan gratis de Vercel solo
 permite un cron al día y lo ejecuta en cualquier minuto de esa hora (entre las 8:00 y las 8:59 de Colombia).
+
+## M. Migración 006 y precio por barbero
+1. En Supabase → SQL Editor, ejecuta **una vez** `supabase/migrations/006_precio_por_barbero.sql`, **antes** de subir el código.
+2. Admin → Servicios: en cada servicio, junto a cada barbero, escribe su precio si cobra distinto. Vacío = precio general.
+3. Si tenías el mismo servicio repetido por barbero ("corte" dos veces), crea uno solo, asígnaselo a todos con su precio y desactiva los repetidos.
+   Las citas ya hechas conservan su precio.
+
+## N. Cómo actualizar sin perder archivos
+Los cambios llegan en un zip con una carpeta `cambios_vX/`. Descomprímela dentro de tu carpeta del proyecto y, en Git Bash,
+dentro del proyecto: `cp -r cambios_vX/. .` y luego `rm -r cambios_vX`. Antes de `git add .`, corre `git status`:
+no debe salir ninguna línea `deleted:`. Si sale, no hagas commit y avísame.

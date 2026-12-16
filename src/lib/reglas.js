@@ -5,6 +5,9 @@ export const HORAS_PARA_CANCELAR = 0;
 export const citaCambiable = (c, ahora = Date.now()) =>
   c.estado === 'confirmada' && new Date(c.inicio).getTime() > ahora + HORAS_PARA_CANCELAR * 3600000;
 
+/** Precio de un servicio para un barbero: el propio si lo tiene, si no el general. cruce = fila de equipo_servicios. */
+export const precioEfectivo = (servicio, cruce) => cruce?.precio ?? servicio.precio;
+
 /** Días que faltan para el vencimiento (negativo si ya venció). Fechas 'YYYY-MM-DD'. */
 export const diasParaVencer = (susc, hoy) => (susc ? Math.round((Date.parse(susc.vence_el) - Date.parse(hoy)) / 86400000) : null);
 

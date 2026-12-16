@@ -148,3 +148,20 @@ do $$ begin assert (select count(*) from barberias)=1 and (select count(*) from 
   and (select count(*) from recordatorios_suscripcion)=0 and (select count(*) from liquidaciones)=0, 'FALLO: quedaron datos';
   assert (select count(*) from barberias where id='10000000-0000-4000-8000-000000000002')=1 and (select count(*) from equipo where barberia_id='10000000-0000-4000-8000-000000000002')=1, 'FALLO: tocó otra barbería';
   raise notice 'OK eliminar borra todo y solo lo suyo'; end $$;
+
+-- ── Migración 006: precio por barbero ──
+reset role;
+\i supabase/migrations/006_precio_por_barbero.sql
+insert into barberias(id,slug,nombre,whatsapp) values ('10000000-0000-4000-8000-000000000009','seis','Seis','+573000000009');
+insert into auth.users values ('00000000-0000-4000-8000-000000000009'); insert into perfiles(id,nombre) values ('00000000-0000-4000-8000-000000000009','u9');
+insert into equipo(id,barberia_id,usuario_id,rol,nombre_publico) values ('20000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000009','00000000-0000-4000-8000-000000000009','admin','Nueve');
+insert into servicios(id,barberia_id,nombre,duracion_min,precio) values ('30000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000009','Corte',30,20000);
+insert into equipo_servicios(barberia_id,equipo_id,servicio_id) values ('10000000-0000-4000-8000-000000000009','20000000-0000-4000-8000-000000000009','30000000-0000-4000-8000-000000000009');
+do $$ begin assert (select precio from equipo_servicios where equipo_id='20000000-0000-4000-8000-000000000009') is null, 'FALLO: precio debía quedar vacío'; raise notice 'OK precio vacío = usa el general'; end $$;
+set role authenticated; set app.uid='00000000-0000-4000-8000-000000000009';
+update equipo_servicios set precio=30000 where equipo_id='20000000-0000-4000-8000-000000000009';
+do $$ begin assert (select precio from equipo_servicios where equipo_id='20000000-0000-4000-8000-000000000009')=30000, 'FALLO: admin no fijó precio'; raise notice 'OK admin fija precio propio'; end $$;
+do $$ begin update equipo_servicios set precio=-1; raise exception 'FALLO: precio negativo'; exception when check_violation then raise notice 'OK precio negativo rechazado'; end $$;
+set app.uid='00000000-0000-4000-8000-000000000001';   -- admin de otra barbería
+update equipo_servicios set precio=1 where equipo_id='20000000-0000-4000-8000-000000000009';
+do $$ begin assert (select precio from equipo_servicios where equipo_id='20000000-0000-4000-8000-000000000009') is null, 'FALLO: otra barbería editó el precio'; raise notice 'OK otra barbería no ve ni edita'; end $$;

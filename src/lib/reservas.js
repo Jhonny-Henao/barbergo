@@ -15,7 +15,7 @@ export async function barberiaPublica(slug) {
     db.from('suscripciones').select('vence_el, dias_gracia').eq('barberia_id', b.id).maybeSingle(),
     db.from('equipo').select('id, nombre_publico, comision_pct, foto_url').eq('barberia_id', b.id).eq('activo', true).eq('atiende_clientes', true).order('nombre_publico'),
     db.from('servicios').select('id, nombre, duracion_min, precio').eq('barberia_id', b.id).eq('activo', true).order('precio'),
-    db.from('equipo_servicios').select('equipo_id, servicio_id').eq('barberia_id', b.id),
+    db.from('equipo_servicios').select('equipo_id, servicio_id, precio').eq('barberia_id', b.id),
   ]);
   const abierta = b.activa && estadoSuscripcion(susc, fechaBogota()) !== 'suspendida';
   return { ...b, abierta, barberos: barberos ?? [], servicios: servicios ?? [], cruces: cruces ?? [] };

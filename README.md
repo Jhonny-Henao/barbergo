@@ -21,7 +21,7 @@ supabase/migrations       base de datos (cambios nuevos = archivo nuevo 002_, 00
 tests                     pruebas de lógica y de base de datos
 ```
 
-## Estado (13 dic 2026, v0.7)
+## Estado (15 dic 2026, v0.8)
 **Probado por Jhonny con Supabase real (v1):** login, superadmin y creación de la primera barbería.
 **Probado aquí:** compila; 6 pruebas de lógica; migraciones 001, 002 y 003 en PostgreSQL 16; diseño revisado con datos de ejemplo.
 **Sin probar contra Supabase real:** todo lo demás.
@@ -58,5 +58,10 @@ tests                     pruebas de lógica y de base de datos
 | Cobro automático al terminar la cita (migración 004) | 🟡 probado en la base |
 | Corregir un cobro: no asistió, medio de pago, propina | 🟡 |
 | Next.js 16.5.2 | ✅ |
+| Superadmin: facturación por barbería, editar suscripción y datos, eliminar barbería (migración 005) | 🟡 probado en la base |
+| Recordatorio de vencimiento 3 días antes y el día que vence (cron diario + aviso al celular) | 🟡 sin probar en Vercel |
+| "Por cobrar" con mensaje de WhatsApp ya escrito | 🟡 |
+| El cliente cambia o cancela su cita hasta que empieza | 🟡 regla probada |
+| Precio distinto por barbero en un mismo servicio (migración 006) | 🟡 probado en la base |
 
 La lista completa de lo que falta está en [PENDIENTES.md](PENDIENTES.md).

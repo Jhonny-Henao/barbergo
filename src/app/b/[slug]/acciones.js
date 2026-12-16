@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { barberiaPublica, horasDisponibles, guardarCita, agendaPublica } from '@/lib/reservas';
 import { revisarAbuso } from '@/lib/antiabuso';
 import { recordar, olvidar } from '@/lib/dispositivo';
-import { normalizarCelular } from '@/lib/reglas';
+import { normalizarCelular, precioEfectivo } from '@/lib/reglas';
 import { fechaBogota } from '@/lib/tiempo';
 
 const SLUG = /^[a-z0-9-]{3,40}$/;
@@ -16,8 +16,10 @@ async function opcion(slug, barberoId, servicioId) {
   if (!b?.abierta) return null;
   const barbero = b.barberos.find((x) => x.id === barberoId);
   const servicio = b.servicios.find((x) => x.id === servicioId);
-  if (!barbero || !servicio || !b.cruces.some((c) => c.equipo_id === barbero.id && c.servicio_id === servicio.id)) return null;
-  return { b, barbero, servicio };
+  const cruce = barbero && servicio && b.cruces.find((c) => c.equipo_id === barbero.id && c.servicio_id === servicio.id);
+  if (!cruce) return null;
+  // El precio que se guarda en la cita es el de ESTE barbero para este servicio.
+  return { b, barbero, servicio: { ...servicio, precio: precioEfectivo(servicio, cruce) } };
 }
 
 export async function consultarAgenda(slug, barberoId, servicioId) {

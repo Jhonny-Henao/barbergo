@@ -4,7 +4,7 @@ import { exigirBarbero } from '@/lib/sesion';
 import { clienteAdmin } from '@/lib/supabase/admin';
 import { guardarCita } from '@/lib/reservas';
 import { volver, validar } from '@/lib/mensajes';
-import { estadoSuscripcion, normalizarCelular } from '@/lib/reglas';
+import { estadoSuscripcion, normalizarCelular, precioEfectivo } from '@/lib/reglas';
 import { fechaBogota } from '@/lib/tiempo';
 import { avisarBarbero } from '@/lib/push';
 
@@ -35,15 +35,16 @@ export async function clienteSinCita(formData) {
   if (d.celular && !telefono) volver('/barbero', 'error', 'Celular no válido');
 
   const db = clienteAdmin();
-  const [{ data: servicio }, { data: barbero }, { data: susc }] = await Promise.all([
+  const [{ data: servicio }, { data: barbero }, { data: susc }, { data: cruce }] = await Promise.all([
     db.from('servicios').select('id, duracion_min, precio').eq('id', d.servicio).eq('barberia_id', barberiaId).eq('activo', true).maybeSingle(),
     db.from('equipo').select('id, comision_pct').eq('id', miembro.id).single(),
     db.from('suscripciones').select('vence_el, dias_gracia').eq('barberia_id', barberiaId).maybeSingle(),
+    db.from('equipo_servicios').select('precio').eq('equipo_id', miembro.id).eq('servicio_id', d.servicio).maybeSingle(),
   ]);
   if (!miembro.barberias.activa || estadoSuscripcion(susc, fechaBogota()) === 'suspendida') volver('/barbero', 'error', 'Suscripción suspendida');
   if (!servicio) volver('/barbero', 'error', 'Servicio no disponible');
   let fallo;
-  try { await guardarCita({ barberiaId, barbero, servicio, inicio: new Date(), nombre: d.nombre, telefono, origen: 'sin_cita' }); }
+  try { await guardarCita({ barberiaId, barbero, servicio: { ...servicio, precio: precioEfectivo(servicio, cruce) }, inicio: new Date(), nombre: d.nombre, telefono, origen: 'sin_cita' }); }
   catch (e) { fallo = e.message === 'Esa hora ya fue tomada, elige otra' ? 'Ya tienes una cita que se cruza con este servicio' : e.message; }
   if (fallo) volver('/barbero', 'error', fallo);
   volver('/barbero', 'ok', 'Cliente registrado; márcalo como cobrado al terminar');

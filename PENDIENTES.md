@@ -1,5 +1,5 @@
 # BarberGo · Lista de pendientes
-Última actualización: 15 dic 2026 (v0.8.3). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
+Última actualización: 15 dic 2026 (v0.9.0). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
 Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del piloto.
 
 ## Construido
@@ -11,10 +11,14 @@ Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del pil
 - 🟡 Recordatorio de vencimiento (cron diario + aviso al celular)
 - 🟡 Precio distinto por barbero (migración 006)
 - 🟡 Cambio de contraseñas (superadmin a admin, admin a sus barberos, cada uno la suya)
+- 🟡 Login con logo y marca en celular (v0.9)
+- 🟡 Citas del admin: filtro por barbero, estado y fechas; vista "Todas las citas" con 20 o 50 por página (v0.9)
+- 🟡 Consultas más livianas: el panel y las liquidaciones ya no se cortan en 1000 filas; menos consultas repetidas; cobro automático como máximo una vez por minuto por barbería (v0.9)
+- 🟡 Índices en la base (migración 007) y fotos comprimidas a unos 150 KB antes de subirlas (v0.9)
 - ✅ Next.js 16.5.2
 
 ## Camino a las pruebas gratis con varias barberías (en este orden)
-1. ⬜ **Ejecutar la migración 006** en el SQL Editor y volver a marcar los barberos de los servicios (docs/PASO_A_PASO.md, sección N)
+1. ⬜ **Ejecutar las migraciones 006 y 007** en el SQL Editor y volver a marcar los barberos de los servicios (docs/PASO_A_PASO.md, secciones N y O)
 2. ⬜ **Probar tú todo el recorrido** en tu Supabase actual y anotar fallas: crear barbería → admin → barbero con foto → servicio → horario → reservar como cliente → cambiar y cancelar → cobrar → liquidar → recordatorio (Cron Jobs → Run) → eliminar barbería de ensayo
 3. ⬜ Corregir lo que salga del punto 2 (aquí está la mayor parte del trabajo que queda)
 4. ⬜ Recuperar contraseña por correo ("olvidé mi contraseña"): hoy solo la restablece el superadmin al admin y el admin al barbero; si tú olvidas la tuya hay que cambiarla desde Supabase. Requiere correo propio (SMTP, por ejemplo Resend) porque el correo gratis de Supabase es muy limitado

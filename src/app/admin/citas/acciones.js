@@ -8,7 +8,9 @@ import { avisarBarbero } from '@/lib/push';
 export async function pasarCita(formData) {
   const { db, barberiaId } = await exigirAdmin({ escribir: true });
   const f = String(formData.get('fecha'));
-  const ruta = esFecha(f) ? `/admin/citas?fecha=${f}` : '/admin/citas';
+  const pedida = String(formData.get('ruta') ?? '');
+  // Vuelve a la misma lista (con filtros y página) si la dirección es segura; si no, al día.
+  const ruta = /^\/admin\/citas(\?[A-Za-z0-9_=&%.:-]{0,300})?$/.test(pedida) ? pedida : esFecha(f) ? `/admin/citas?fecha=${f}` : '/admin/citas';
   const d = validar(z.object({ id: z.uuid(), barbero: z.uuid('Elige un barbero') }), formData, ruta);
   const { data: nuevo } = await db.from('equipo').select('id, comision_pct').eq('id', d.barbero)
     .eq('barberia_id', barberiaId).eq('activo', true).eq('atiende_clientes', true).maybeSingle();

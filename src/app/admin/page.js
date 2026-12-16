@@ -1,3 +1,4 @@
+import { todasLasFilas } from '@/lib/consultas';
 import { Banknote, CalendarDays, TrendingUp, UserX } from 'lucide-react';
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Dato, Seccion, Barras, Vacio, Estado } from '@/components/ui';
@@ -12,15 +13,16 @@ export default async function Admin({ searchParams }) {
   const hoy = fechaBogota();
   const inicioMes = `${hoy.slice(0, 7)}-01`;
   const hace13 = sumarDias(hoy, -13);
-  const [{ data: citas }, { data: gastos }, { data: proximas }] = await Promise.all([
-    db.from('citas').select('estado, precio, comision_pct, inicio, equipo(nombre_publico)').eq('barberia_id', barberiaId)
+  const [citas, { data: gastos }, { data: proximas }] = await Promise.all([
+    todasLasFilas((a, b) => db.from('citas').select('estado, precio, comision_pct, inicio, equipo(nombre_publico)').eq('barberia_id', barberiaId)
       .gte('inicio', aInstante(inicioMes < hace13 ? inicioMes : hace13, '00:00').toISOString())
-      .lt('inicio', aInstante(sumarDias(hoy, 1), '00:00').toISOString()),
+      .lt('inicio', aInstante(sumarDias(hoy, 1), '00:00').toISOString())
+      .order('inicio').order('id').range(a, b)),
     db.from('gastos').select('monto').eq('barberia_id', barberiaId).gte('fecha', inicioMes).lte('fecha', hoy),
     db.from('citas').select('id, inicio, estado, clientes(nombre), servicios(nombre), equipo(nombre_publico)')
       .eq('barberia_id', barberiaId).eq('estado', 'confirmada').gte('inicio', new Date().toISOString()).order('inicio').limit(6),
   ]);
-  const todas = (citas ?? []).map((c) => ({ ...c, fecha: fechaBogota(new Date(c.inicio)) }));
+  const todas = citas.map((c) => ({ ...c, fecha: fechaBogota(new Date(c.inicio)) }));
   const mes = todas.filter((c) => c.fecha >= inicioMes);
   const hechas = mes.filter((c) => c.estado === 'completada');
   const deHoy = todas.filter((c) => c.fecha === hoy);

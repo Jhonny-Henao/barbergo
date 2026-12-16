@@ -8,7 +8,8 @@ import { estadoSuscripcion, normalizarCelular, precioEfectivo } from '@/lib/regl
 import { fechaBogota } from '@/lib/tiempo';
 import { avisarBarbero } from '@/lib/push';
 
-const segura = (ruta) => (/^\/(barbero|admin\/citas)(\?fecha=\d{4}-\d{2}-\d{2})?$/.test(ruta) ? ruta : '/barbero');
+// Solo se vuelve a /barbero o a la lista de citas (con sus filtros, que son letras, números y símbolos simples de una dirección).
+const segura = (ruta) => (/^\/(barbero|admin\/citas)(\?[A-Za-z0-9_=&%.:-]{0,300})?$/.test(ruta) ? ruta : '/barbero');
 
 export async function marcarCita(formData) {
   const { db, user } = await exigirBarbero();

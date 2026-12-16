@@ -21,6 +21,12 @@ export const sesion = cache(async () => {
   return { db, user, perfil, miembro: miembros?.[0] ?? null };
 });
 
+// La suscripción se pide una sola vez por petición, aunque la usen el marco y la página.
+const suscripcionDe = cache(async (db, barberiaId) => {
+  const { data } = await db.from('suscripciones').select('vence_el, dias_gracia').eq('barberia_id', barberiaId).maybeSingle();
+  return data;
+});
+
 export async function exigirSuperadmin() {
   const s = await sesion();
   if (!s.perfil?.es_superadmin) redirect('/panel');
@@ -31,8 +37,7 @@ export async function exigirSuperadmin() {
 export async function exigirAdmin({ escribir = false } = {}) {
   const s = await sesion();
   if (s.miembro?.rol !== 'admin') redirect('/panel');
-  const { data: susc } = await s.db.from('suscripciones').select('vence_el, dias_gracia')
-    .eq('barberia_id', s.miembro.barberia_id).maybeSingle();
+  const susc = await suscripcionDe(s.db, s.miembro.barberia_id);
   const estado = s.miembro.barberias.activa ? estadoSuscripcion(susc, fechaBogota()) : 'suspendida';
   if (escribir && estado === 'suspendida') redirect('/admin?error=Suscripción suspendida: el panel está en solo lectura');
   await cerrarVencidas(s.miembro.barberia_id);

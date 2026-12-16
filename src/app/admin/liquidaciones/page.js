@@ -1,3 +1,4 @@
+import { todasLasFilas } from '@/lib/consultas';
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo, Seccion, Estado, Vacio } from '@/components/ui';
 import { Enviar } from '@/components/cliente';
@@ -9,15 +10,16 @@ export default async function Liquidaciones({ searchParams }) {
   const { db, barberiaId } = await exigirAdmin();
   const { error, ok } = await searchParams;
   const hoy = fechaBogota();
-  const [{ data: equipo }, { data: citas }, { data: adelantos }, { data: lista }] = await Promise.all([
+  const [{ data: equipo }, citas, { data: adelantos }, { data: lista }] = await Promise.all([
     db.from('equipo').select('id, nombre_publico').eq('barberia_id', barberiaId).order('nombre_publico'),
-    db.from('citas').select('equipo_id, precio, comision_pct, propina').eq('barberia_id', barberiaId).eq('estado', 'completada').is('liquidacion_id', null),
+    todasLasFilas((a, b) => db.from('citas').select('equipo_id, precio, comision_pct, propina').eq('barberia_id', barberiaId).eq('estado', 'completada').is('liquidacion_id', null)
+      .order('inicio').order('id').range(a, b)),
     db.from('adelantos').select('id, equipo_id, monto, fecha, motivo').eq('barberia_id', barberiaId).is('liquidacion_id', null).order('fecha'),
     db.from('liquidaciones').select('id, equipo_id, desde, hasta, total, pagada_en').eq('barberia_id', barberiaId).order('hasta', { ascending: false }).limit(50),
   ]);
   const nombre = Object.fromEntries((equipo ?? []).map((m) => [m.id, m.nombre_publico]));
   const pendientes = (equipo ?? []).map((m) => {
-    const suyas = (citas ?? []).filter((c) => c.equipo_id === m.id);
+    const suyas = citas.filter((c) => c.equipo_id === m.id);
     const ganado = suyas.reduce((t, c) => t + ganancia(c), 0);
     const adelantado = (adelantos ?? []).filter((a) => a.equipo_id === m.id).reduce((t, a) => t + a.monto, 0);
     return { ...m, n: suyas.length, ganado, adelantado };

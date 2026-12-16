@@ -14,7 +14,7 @@ export async function guardarFoto(archivo, carpeta, nombre, anterior) {
   // Crea el espacio de fotos la primera vez; si ya existe, el error se ignora.
   await db.storage.createBucket(CUBO, { public: true, fileSizeLimit: MAXIMO, allowedMimeTypes: ['image/jpeg'] });
   const ruta = `${carpeta}/${nombre}-${Date.now()}.jpg`;
-  const { error } = await db.storage.from(CUBO).upload(ruta, bytes, { contentType: 'image/jpeg' });
+  const { error } = await db.storage.from(CUBO).upload(ruta, bytes, { contentType: 'image/jpeg', cacheControl: '31536000' })  // el nombre cambia con cada foto: el navegador puede guardarla un año;
   if (error) throw new Error('No se pudo guardar la foto');
 
   const vieja = anterior?.split(`/${CUBO}/`)[1];

@@ -137,3 +137,38 @@ test('precio por barbero: el propio si existe, si no el general', () => {
   assert.equal(precioEfectivo(corte, undefined), 25000);
   assert.equal(precioEfectivo(corte, { precio: 0 }), 0); // gratis también es un precio propio
 });
+
+// ── Lista general de citas: filtros y paginación ──
+import { leerFiltros, urlCitas, totalPaginas } from '../src/lib/citas.js';
+import { todasLasFilas } from '../src/lib/consultas.js';
+
+test('filtros de citas: valores raros se descartan', () => {
+  const f = leerFiltros({ vista: 'todas', barbero: 'no-es-uuid', estado: 'borrar', desde: '2026-13-45', por: '9999', pagina: '-4' }, '2026-12-16');
+  assert.deepEqual(f, { vista: 'todas', fecha: '2026-12-16', barbero: '', estado: '', desde: '', hasta: '', por: 20, pagina: 1 });
+});
+
+test('filtros de citas: valores válidos y fechas invertidas', () => {
+  const id = '3f2b8c1e-5a4d-4c0e-9b7a-1d2e3f4a5b6c';
+  const f = leerFiltros({ vista: 'todas', barbero: id, estado: 'completada', desde: '2026-12-20', hasta: '2026-12-01', por: '50', pagina: '3' }, '2026-12-16');
+  assert.equal(f.barbero, id); assert.equal(f.estado, 'completada'); assert.equal(f.por, 50); assert.equal(f.pagina, 3);
+  assert.equal(f.desde, '2026-12-01'); assert.equal(f.hasta, '2026-12-20');
+  assert.equal(leerFiltros({ pagina: '999999' }, '2026-12-16').pagina, 10000);
+});
+
+test('páginas y direcciones', () => {
+  assert.equal(totalPaginas(0, 20), 1); assert.equal(totalPaginas(20, 20), 1); assert.equal(totalPaginas(21, 20), 2); assert.equal(totalPaginas(135, 50), 3);
+  const f = leerFiltros({ vista: 'todas', estado: 'cancelada', pagina: '2' }, '2026-12-16');
+  assert.equal(urlCitas(f), '/admin/citas?vista=todas&estado=cancelada&pagina=2');
+  assert.equal(urlCitas(f, { pagina: 1, por: 50 }), '/admin/citas?vista=todas&estado=cancelada&por=50');
+  assert.equal(urlCitas(f, { vista: 'dia' }), '/admin/citas?fecha=2026-12-16');
+  assert.equal(urlCitas(leerFiltros({}, '2026-12-16')), '/admin/citas?fecha=2026-12-16');
+});
+
+test('todasLasFilas pide por tandas hasta traer todo', async () => {
+  const datos = Array.from({ length: 2503 }, (_, i) => ({ i }));
+  const pedidos = [];
+  const filas = await todasLasFilas(async (a, b) => { pedidos.push([a, b]); return { data: datos.slice(a, b + 1), error: null }; });
+  assert.equal(filas.length, 2503); assert.equal(pedidos.length, 3); assert.deepEqual(pedidos[2], [2000, 2999]);
+  assert.equal((await todasLasFilas(async () => ({ data: [], error: null }))).length, 0);
+  await assert.rejects(todasLasFilas(async () => ({ data: null, error: { message: 'x' } })));
+});

@@ -3,12 +3,21 @@ import { entrar } from './acciones';
 import { Aviso, Campo } from '@/components/ui';
 import { BotonTema, CampoClave, Enviar } from '@/components/cliente';
 
+function Marca({ className = '' }) {
+  return (
+    <div className={`flex items-center gap-3 ${className}`}>
+      <img src="/icono-192.png" alt="" width="44" height="44" className="h-11 w-11 rounded-xl" />
+      <span className="titular text-3xl tracking-wide">BarberGo</span>
+    </div>
+  );
+}
+
 export default async function Login({ searchParams }) {
   const { error } = await searchParams;
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-[#1d1d1f] p-12 text-white lg:flex">
-        <p className="text-xl font-bold">BarberGo</p>
+        <Marca />
         <div>
           <div className="franja mb-8 h-3 w-40 rounded-full" />
           <p className="max-w-md text-4xl font-bold leading-tight">Menos chats. Más sillas ocupadas.</p>
@@ -21,9 +30,13 @@ export default async function Login({ searchParams }) {
         <p className="text-sm text-zinc-500">Hecho en Antioquia</p>
       </div>
       <div className="flex flex-col p-5">
-        <div className="self-end"><BotonTema /></div>
+        <div className="flex items-center justify-between">
+          <Marca className="lg:invisible" />
+          <BotonTema />
+        </div>
         <form action={entrar} className="m-auto w-full max-w-sm space-y-4">
-          <div><h1 className="text-3xl font-bold tracking-tight">Ingresar</h1><p className="mt-1 text-sm text-suave">Usa el correo que te dio tu barbería.</p></div>
+          <div className="franja h-2 w-24 rounded-full lg:hidden" />
+          <div><h1 className="text-3xl font-bold tracking-tight">Ingresar</h1><p className="mt-1 text-sm text-suave">Usa el correo que te dio tu barbería.</p><p className="mt-3 text-sm font-semibold lg:hidden">Menos chats. Más sillas ocupadas.</p></div>
           <Aviso error={error} />
           <Campo etiqueta="Correo" name="correo" type="email" autoComplete="email" placeholder="tucorreo@ejemplo.com" />
           <CampoClave etiqueta="Contraseña" name="clave" autoComplete="current-password" />

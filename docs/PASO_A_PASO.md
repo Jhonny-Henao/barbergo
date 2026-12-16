@@ -149,3 +149,10 @@ no debe salir ninguna línea `deleted:`. Si sale, no hagas commit y avísame.
    Hazlo **antes** de usar Servicios con el código nuevo.
 2. Admin → Servicios: junto a cada barbero escribe su precio si cobra distinto; vacío = precio general.
 3. Si guardaste un servicio antes de ejecutar la 006, abre ese servicio y vuelve a marcar sus barberos.
+
+## O. Migración 007 (índices)
+1. En Supabase → SQL Editor, pega y ejecuta el contenido de `supabase/migrations/007_indices.sql`. Solo crea índices (no toca datos) y se puede repetir.
+2. No hace falta hacer nada más: la base los usa sola.
+
+Qué cambia para ti: en Admin → Citas hay dos pestañas, **Por día** (con filtro por barbero) y **Todas las citas** (filtros por barbero, estado y fechas,
+con 20 o 50 por página). El login ahora muestra el logo y BarberGo arriba en el celular.

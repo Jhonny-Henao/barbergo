@@ -1,9 +1,11 @@
-import { aInstante, sumarDias } from './tiempo.js';
+import { aInstante, sumarDias, esFecha } from './tiempo.js';
+
+const COLUMNAS = 'id, equipo_id, inicio, estado, precio, comision_pct, propina, pago, cobro_auto, liquidacion_id, clientes(nombre, telefono), servicios(nombre), equipo(nombre_publico)';
 
 /** Citas de un día. RLS limita al barbero a las suyas. */
 export async function citasDelDia(db, barberiaId, fecha, equipoId) {
   let q = db.from('citas')
-    .select('id, equipo_id, inicio, estado, precio, comision_pct, propina, pago, cobro_auto, liquidacion_id, clientes(nombre, telefono), servicios(nombre), equipo(nombre_publico)')
+    .select(COLUMNAS)
     .eq('barberia_id', barberiaId)
     .gte('inicio', aInstante(fecha, '00:00').toISOString())
     .lt('inicio', aInstante(sumarDias(fecha, 1), '00:00').toISOString())
@@ -12,4 +14,69 @@ export async function citasDelDia(db, barberiaId, fecha, equipoId) {
   const { data, error } = await q;
   if (error) throw new Error('No se pudo cargar la agenda');
   return data;
+}
+
+// ───────── Lista general de citas con filtros y paginación (panel del admin) ─────────
+export const ESTADOS = ['confirmada', 'en_curso', 'completada', 'cancelada', 'no_asistio'];
+export const POR_PAGINA = [20, 50];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Lee y limpia los filtros que vienen en la dirección. Todo lo raro se descarta. */
+export function leerFiltros(p = {}, hoy) {
+  const uno = (v) => (Array.isArray(v) ? v[0] : v);
+  const desde = esFecha(uno(p.desde)) ? uno(p.desde) : '';
+  const hasta = esFecha(uno(p.hasta)) ? uno(p.hasta) : '';
+  const [d, h] = desde && hasta && desde > hasta ? [hasta, desde] : [desde, hasta];
+  return {
+    vista: uno(p.vista) === 'todas' ? 'todas' : 'dia',
+    fecha: esFecha(uno(p.fecha)) ? uno(p.fecha) : hoy,
+    barbero: UUID.test(uno(p.barbero) ?? '') ? uno(p.barbero) : '',
+    estado: ESTADOS.includes(uno(p.estado)) ? uno(p.estado) : '',
+    desde: d, hasta: h,
+    por: POR_PAGINA.includes(Number(uno(p.por))) ? Number(uno(p.por)) : POR_PAGINA[0],
+    pagina: Math.min(10000, Math.max(1, parseInt(uno(p.pagina), 10) || 1)),
+  };
+}
+
+export const totalPaginas = (total, por) => Math.max(1, Math.ceil((total ?? 0) / por));
+
+/** Dirección de la lista con los filtros actuales y los cambios indicados. Omite lo que es valor por defecto. */
+export function urlCitas(filtros, cambios = {}) {
+  const f = { ...filtros, ...cambios };
+  const q = new URLSearchParams();
+  if (f.vista === 'todas') {
+    q.set('vista', 'todas');
+    for (const k of ['barbero', 'estado', 'desde', 'hasta']) if (f[k]) q.set(k, f[k]);
+    if (f.por !== POR_PAGINA[0]) q.set('por', f.por);
+    if (f.pagina > 1) q.set('pagina', f.pagina);
+  } else {
+    q.set('fecha', f.fecha);
+    if (f.barbero) q.set('barbero', f.barbero);
+  }
+  const texto = q.toString();
+  return `/admin/citas${texto ? `?${texto}` : ''}`;
+}
+
+/** Una página de citas de toda la barbería, de la más reciente a la más antigua. Nunca trae más de `por` filas. */
+export async function citasPagina(db, barberiaId, f) {
+  const armar = (pagina) => {
+    let q = db.from('citas').select(COLUMNAS, { count: 'exact' }).eq('barberia_id', barberiaId)
+      .order('inicio', { ascending: false }).order('id');
+    if (f.barbero) q = q.eq('equipo_id', f.barbero);
+    if (f.estado) q = q.eq('estado', f.estado);
+    if (f.desde) q = q.gte('inicio', aInstante(f.desde, '00:00').toISOString());
+    if (f.hasta) q = q.lt('inicio', aInstante(sumarDias(f.hasta, 1), '00:00').toISOString());
+    const a = (pagina - 1) * f.por;
+    return q.range(a, a + f.por - 1);
+  };
+  let pagina = f.pagina;
+  let { data, count, error } = await armar(pagina);
+  if (error) throw new Error('No se pudieron cargar las citas');
+  const paginas = totalPaginas(count, f.por);
+  if (!data.length && count > 0 && pagina > paginas) {   // pidió una página que ya no existe: va a la última
+    pagina = paginas;
+    ({ data, error } = await armar(pagina));
+    if (error) throw new Error('No se pudieron cargar las citas');
+  }
+  return { citas: data, total: count ?? 0, pagina, paginas };
 }

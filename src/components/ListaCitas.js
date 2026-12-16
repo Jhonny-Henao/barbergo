@@ -1,4 +1,4 @@
-import { hora } from '@/lib/tiempo';
+import { hora, diaCorto, fechaBogota } from '@/lib/tiempo';
 import { pesos } from '@/lib/reglas';
 import { marcarCita } from '@/app/barbero/acciones';
 import { Estado, Vacio } from './ui';
@@ -19,8 +19,8 @@ function FormCobro({ c, ruta, botones, className }) {
   );
 }
 
-export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, fecha }) {
-  if (!citas?.length) return <Vacio>No hay citas este día.</Vacio>;
+export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, fecha, conFecha = false, vacio = 'No hay citas este día.' }) {
+  if (!citas?.length) return <Vacio>{vacio}</Vacio>;
   const hayAuto = citas.some((c) => c.cobro_auto && !c.liquidacion_id);
   return (<>
     {hayAuto && <p className="mb-3 text-sm text-suave">Las citas que ya terminaron se cobran solas en efectivo. Si alguien no llegó o pagó con otro medio, corrígelo en la cita.</p>}
@@ -28,7 +28,8 @@ export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, f
     <div key={c.id} className="card mb-3">
       {/* Celular: hora y estado arriba; cliente y precio abajo. Pantalla ancha: todo en una fila. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[6rem_minmax(0,1fr)_auto_auto]">
-        <p className="order-1 whitespace-nowrap text-lg font-bold text-acento">{hora(c.inicio)}</p>
+        <p className="order-1 whitespace-nowrap text-lg font-bold text-acento">{hora(c.inicio)}
+          {conFecha && <span className="block text-xs font-medium text-suave">{diaCorto(fechaBogota(new Date(c.inicio)))}</span>}</p>
         <div className="order-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:order-4">
           <Estado valor={c.estado} />
           {c.pago && <span className="text-xs text-suave">{c.pago}{c.cobro_auto && ' · auto'}</span>}
@@ -59,7 +60,7 @@ export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, f
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer text-suave">Pasar a otro barbero</summary>
           <form action={pasar} className="mt-2 flex max-w-sm gap-2">
-            <input type="hidden" name="id" value={c.id} /><input type="hidden" name="fecha" value={fecha} />
+            <input type="hidden" name="id" value={c.id} /><input type="hidden" name="fecha" value={fecha} /><input type="hidden" name="ruta" value={ruta} />
             <select name="barbero" aria-label="Barbero">{barberos.filter((b) => b.id !== c.equipo_id).map((b) => <option key={b.id} value={b.id}>{b.nombre_publico}</option>)}</select>
             <Enviar className="btn-2">Pasar</Enviar>
           </form>

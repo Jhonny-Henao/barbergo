@@ -4,14 +4,27 @@ import { Camera } from 'lucide-react';
 import { Avatar } from './Avatar';
 import { Girando } from './cliente';
 
-// Recorta al centro y reduce la foto antes de enviarla (pesa poco y carga rápido).
-async function preparar(archivo, lado = 640) {
+const LADO = 640;                 // píxeles del lado: de sobra para una foto de perfil o un logo
+const OBJETIVO = 150 * 1024;      // se busca que pese 150 KB o menos (el servidor acepta hasta 500 KB)
+
+// Recorta al centro, reduce y comprime la foto en el navegador antes de enviarla: una foto de celular de 5 MB termina en unos 50 a 150 KB.
+async function preparar(archivo, lado = LADO) {
   const imagen = await createImageBitmap(archivo);
   const corte = Math.min(imagen.width, imagen.height);
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = Math.min(lado, corte);
-  lienzo.getContext('2d').drawImage(imagen, (imagen.width - corte) / 2, (imagen.height - corte) / 2, corte, corte, 0, 0, lienzo.width, lienzo.height);
-  return new Promise((ok, mal) => lienzo.toBlob((b) => (b ? ok(b) : mal()), 'image/jpeg', 0.82));
+  const pincel = lienzo.getContext('2d');
+  pincel.fillStyle = '#fff';      // un logo con fondo transparente no debe quedar negro al pasar a JPG
+  pincel.fillRect(0, 0, lienzo.width, lienzo.height);
+  pincel.drawImage(imagen, (imagen.width - corte) / 2, (imagen.height - corte) / 2, corte, corte, 0, 0, lienzo.width, lienzo.height);
+  imagen.close?.();
+  const aBlob = (calidad) => new Promise((ok, mal) => lienzo.toBlob((b) => (b ? ok(b) : mal()), 'image/jpeg', calidad));
+  let blob;
+  for (const calidad of [0.82, 0.72, 0.62, 0.5]) {   // baja la calidad solo si todavía pesa de más
+    blob = await aBlob(calidad);
+    if (blob.size <= OBJETIVO) break;
+  }
+  return blob;
 }
 
 export function SubirFoto({ accion, id, nombre, foto, texto = 'Cambiar foto' }) {

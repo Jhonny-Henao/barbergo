@@ -165,3 +165,39 @@ do $$ begin update equipo_servicios set precio=-1; raise exception 'FALLO: preci
 set app.uid='00000000-0000-4000-8000-000000000001';   -- admin de otra barbería
 update equipo_servicios set precio=1 where equipo_id='20000000-0000-4000-8000-000000000009';
 do $$ begin assert (select precio from equipo_servicios where equipo_id='20000000-0000-4000-8000-000000000009') is null, 'FALLO: otra barbería editó el precio'; raise notice 'OK otra barbería no ve ni edita'; end $$;
+
+-- ── Migración 007: índices y aislamiento en la lista de citas ──
+reset role;
+\i supabase/migrations/007_indices.sql
+\i supabase/migrations/007_indices.sql
+do $$ declare faltan text; begin
+  select string_agg(n, ', ') into faltan from unnest(array['citas_barberia_equipo_inicio','citas_barberia_estado_inicio','citas_barberia_cliente_inicio','citas_por_cerrar','citas_sin_liquidar','citas_liquidacion','equipo_usuario','dispositivos_push_usuario','horarios_equipo_dia','bloqueos_equipo_fin','equipo_servicios_barberia','gastos_barberia_fecha','adelantos_pendientes','liquidaciones_barberia_hasta','pagos_suscripcion_barberia_fecha']) n
+   where not exists (select 1 from pg_indexes where schemaname='public' and indexname=n);
+  assert faltan is null, 'FALLO: faltan índices ' || coalesce(faltan,'');
+  raise notice 'OK 15 índices creados y la migración se puede repetir'; end $$;
+
+insert into barberias(id,slug,nombre,whatsapp) values ('10000000-0000-4000-8000-000000000008','ocho','Ocho','+573000000008');
+insert into auth.users values ('00000000-0000-4000-8000-000000000008'); insert into perfiles(id,nombre) values ('00000000-0000-4000-8000-000000000008','u8');
+insert into equipo(id,barberia_id,usuario_id,rol,nombre_publico) values ('20000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000008','admin','Ocho');
+insert into clientes(id,barberia_id,nombre,telefono) values ('40000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000009','Cliente Nueve','+573001110009');
+insert into citas(barberia_id,equipo_id,servicio_id,cliente_id,inicio,fin,precio,comision_pct)
+ select '10000000-0000-4000-8000-000000000009','20000000-0000-4000-8000-000000000009','30000000-0000-4000-8000-000000000009','40000000-0000-4000-8000-000000000009',
+        now()+ (g||' hours')::interval, now()+ (g||' hours')::interval + interval '30 minutes', 20000, 50
+   from generate_series(24, 24*30, 24) g;   -- 30 citas
+
+set enable_seqscan = off;
+do $$ declare r record; plan text := ''; begin
+  for r in execute $q$explain select id from citas where barberia_id='10000000-0000-4000-8000-000000000009' and estado='confirmada' order by inicio desc limit 20$q$ loop plan := plan || r."QUERY PLAN"; end loop;
+  assert plan like '%Index%' and plan not like '%Seq Scan%', 'FALLO: la lista no usa índice: ' || plan;
+  raise notice 'OK la lista por estado usa índice'; end $$;
+reset enable_seqscan;
+
+set role authenticated;
+set app.uid='00000000-0000-4000-8000-000000000009';
+do $$ begin assert (select count(*) from citas)=30, 'FALLO: el admin no ve sus 30 citas';
+  assert (select count(*) from (select id from citas order by inicio desc, id limit 20 offset 20) x)=10, 'FALLO: la página 2 de 20 debía traer 10';
+  raise notice 'OK admin ve sus citas y la paginación de 20 funciona'; end $$;
+set app.uid='00000000-0000-4000-8000-000000000008';   -- admin de OTRA barbería
+do $$ begin assert (select count(*) from citas)=0, 'FALLO: otra barbería ve citas ajenas';
+  assert (select count(*) from citas where equipo_id='20000000-0000-4000-8000-000000000009' and barberia_id='10000000-0000-4000-8000-000000000009')=0, 'FALLO: filtrar por barbero ajeno devolvió citas';
+  raise notice 'OK una barbería no ve citas de otra, ni filtrando por su id'; end $$;

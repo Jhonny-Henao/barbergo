@@ -50,6 +50,14 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
   `equipo_servicios.precio` (null = precio general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página
   pública, al reservar y en "cliente sin cita". Se edita en Admin → Servicios. Si la 006 no está ejecutada, guardar un servicio
   falla con "No se pudieron asignar los barberos" (y se pierden las asignaciones de ese servicio: hay que volver a marcarlas).
+- v0.9.0: **migración `007_indices.sql` (Jhonny la ejecuta en el SQL Editor; repetible)**. Login con `Marca` (logo `/icono-192.png` + BarberGo).
+  Admin → Citas: `VistaCitas.js` (presentación) + `page.js` (consultas). Dos vistas: "Por día" (con filtro por barbero) y "Todas las citas"
+  (filtros barbero/estado/desde/hasta, 20 o 50 por página, `citasPagina` con `count: exact` y `range`). Filtros y direcciones en
+  `leerFiltros`/`urlCitas` (`src/lib/citas.js`, con pruebas). Las acciones de cobrar y pasar vuelven a la misma lista: `ruta` validada por regex.
+  `todasLasFilas` (`src/lib/consultas.js`) evita el tope silencioso de 1000 filas de Supabase en el panel y en liquidaciones.
+  `exigirAdmin` pide la suscripción una vez por petición; `cerrarVencidas` corre como máximo una vez por minuto por barbería (memoria del servidor).
+  Fotos: se comprimen en el navegador (640 px, JPG, ≤150 KB si se puede) y se guardan con caché de un año.
+  Todas las consultas filtran por `barberia_id` además de la seguridad por filas (revisado en v0.9).
   **Cómo entregar cambios a Jhonny:** zip con una carpeta `cambios_vX/`; él corre `cp -r cambios_vX/. .` en la raíz del repo
   y revisa `git status` (no debe haber líneas `deleted:`). Una vez un commit borró `package.json` por copiar mal.
   **Regla:** no agregar funciones que no pidió; proponerlas primero.

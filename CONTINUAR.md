@@ -46,17 +46,19 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
   El cliente cambia o cancela hasta que la cita empieza (`HORAS_PARA_CANCELAR = 0`, `citaCambiable`).
   Guía de salida a producción: `docs/SALIR_A_PRODUCCION.md`.
 
-- v0.8.1: **migración `006_precio_por_barbero.sql` (debe ejecutarla en Supabase)**. `equipo_servicios.precio` (null = precio
-  general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página pública, al reservar y en
-  "cliente sin cita"; la cita guarda ese precio. Se edita en Admin → Servicios.
+- v0.8.1: **migración `006_precio_por_barbero.sql` (Jhonny la ejecuta en el SQL Editor; se puede repetir sin problema)**.
+  `equipo_servicios.precio` (null = precio general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página
+  pública, al reservar y en "cliente sin cita". Se edita en Admin → Servicios. Si la 006 no está ejecutada, guardar un servicio
+  falla con "No se pudieron asignar los barberos" (y se pierden las asignaciones de ese servicio: hay que volver a marcarlas).
   **Cómo entregar cambios a Jhonny:** zip con una carpeta `cambios_vX/`; él corre `cp -r cambios_vX/. .` en la raíz del repo
   y revisa `git status` (no debe haber líneas `deleted:`). Una vez un commit borró `package.json` por copiar mal.
+  **Regla:** no agregar funciones que no pidió; proponerlas primero.
 
 ## Diseño del cliente
 Pidió que sea mucho mejor que beunik. Mantener: un solo recorrido, pocos toques, fotos grandes, tiquete de turno,
 franja de barbería, títulos con `.titular`.
 
-## Siguiente paso
+## Siguiente paso (orden en PENDIENTES.md)
 Ver `PENDIENTES.md` (lista en orden). Primero corregir lo que Jhonny reporte al probar.
 
 ## Qué pasarle a otro chat
@@ -64,12 +66,14 @@ Lo mejor: el zip completo del proyecto (sin `node_modules`, `.next` ni `.env.loc
 Si el chat no admite zip, lo mínimo: `README.md`, `CONTINUAR.md`, `PENDIENTES.md`, `CLAUDE.md`, `package.json`,
 `supabase/migrations/*.sql` y solo los archivos de `src/` de lo que se vaya a tocar. Nunca pegar claves.
 
+Plan de WhatsApp: `docs/WHATSAPP.md`.
+
 ## Mensaje para abrir otro chat
 > Lee CONTINUAR.md y README.md del zip y sigue con el siguiente paso pendiente.
 
 ## Antes de entregar cada cambio
 `npm test`, `npm run build`, y si cambió la base: `tests/base_de_datos.sql` en un PostgreSQL vacío.
-Los cambios de base van en una migración nueva (006_…); no editar las ya aplicadas.
+Los cambios de base van en una migración nueva (007_…); no editar las ya aplicadas.
 
 ## Pendiente de Jhonny
 ¿Porcentaje, arriendo de silla o ambos? · Precios · Barbería piloto · Disponibilidad de barbergo.co y marca en la SIC.

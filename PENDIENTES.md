@@ -1,43 +1,46 @@
 # BarberGo · Lista de pendientes
-Última actualización: 15 dic 2026 (v0.8.1). Leyenda: ✅ hecho y probado · 🟡 hecho, falta probarlo con Supabase real o en celular · ⬜ falta.
+Última actualización: 15 dic 2026 (v0.8.3). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
+Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del piloto.
 
-## Hecho
-- ✅ Base de datos con seguridad por barbería, liquidaciones, límite de intentos y cobro automático (migraciones 001 a 004, probadas en PostgreSQL)
-- ✅ Login por rol, panel del superadmin, panel del admin, agenda del barbero
-- ✅ Despliegue en Vercel con Supabase
-- 🟡 Reserva del cliente (barbero con foto, servicio, día, hora), "Mis citas", "Lo de siempre", calendario y cómo llegar
-- 🟡 Cobro automático al terminar la cita, con corrección (no asistió, otro medio de pago, propina)
-- 🟡 Liquidaciones, gastos, clientes, reporte CSV, reprogramar, pasar cita a otro barbero
-- 🟡 Fotos de barberos y logo, Mi barbería
-- 🟡 Cambio de contraseñas (superadmin a admin, admin a sus barberos)
-- 🟡 Avisos al barbero (funcionan en computador; iPhone pendiente de confirmar)
-- 🟡 Superadmin: facturación por barbería, editar datos y suscripción, desactivar y eliminar barbería, "Por cobrar" con WhatsApp (migración 005)
-- 🟡 Recordatorio de vencimiento: aviso al celular del admin 3 días antes y el día que vence, y resumen al superadmin (cron diario en Vercel)
-- 🟡 El cliente puede cambiar la hora o cancelar su cita en línea hasta que empieza (antes: hasta 2 horas antes)
-- 🟡 Precio distinto por barbero en un mismo servicio (migración 006): se fija en Servicios, cada barbero con su precio o el general
-- ✅ Next.js 16.5.2 (publicado el 15 dic 2026, línea anunciada para el parche de seguridad)
+## Construido
+- ✅ Base de datos con seguridad por barbería, liquidaciones, límite de intentos, cobro automático, superadmin (migraciones 001 a 005, probadas en PostgreSQL)
+- ✅ Login por rol, despliegue en Vercel con Supabase, fotos en Supabase, cobro automático, avisos al barbero (probados por Jhonny)
+- 🟡 Reserva del cliente (barbero con foto, servicio, día, hora), "Mis citas", "Lo de siempre", calendario, cómo llegar; cambiar o cancelar hasta que empieza
+- 🟡 Admin: resumen, citas (reprogramar, pasar a otro barbero, corregir cobro), clientes, servicios, horarios, equipo, gastos, liquidaciones, reporte CSV, Mi barbería
+- 🟡 Superadmin: facturación por barbería, "Por cobrar" con WhatsApp, editar datos y suscripción, desactivar y eliminar
+- 🟡 Recordatorio de vencimiento (cron diario + aviso al celular)
+- 🟡 Precio distinto por barbero (migración 006)
+- 🟡 Cambio de contraseñas (superadmin a admin, admin a sus barberos, cada uno la suya)
+- ✅ Next.js 16.5.2
 
-## Falta, en orden
-0. ⬜ Probar el recordatorio en Vercel (Cron Jobs → Run) y ejecutar la migración 006 (docs/PASO_A_PASO.md, secciones L y M)
-1. ⬜ Confirmar avisos en iPhone (Safari → Agregar a inicio → abrir desde el ícono → Activar avisos)
-2. ⬜ Probar con Supabase real: subir foto, reserva completa, cobro automático, liquidar
-3. ⬜ Probar el precio por barbero con Supabase real (migración 006) y juntar los servicios repetidos que ya tengas
-4. ⬜ Cuenta del cliente para ver sus citas en cualquier celular (código por WhatsApp o SMS: tiene costo)
-5. ⬜ WhatsApp Cloud API: aviso automático al barbero y recordatorio al cliente (desde 1 ene 2027 la utilidad en Colombia cuesta US$0,002)
-6. ⬜ Recordatorio al cliente antes de la cita
-7. ⬜ Estadísticas más completas (horas pico, clientes que no vuelven, comparativo entre meses)
-8. ⬜ Plan por barbería con límites (barberos, funciones) y aviso por WhatsApp/correo al dueño además del aviso en la app
-9. ⬜ Suspensión de una barbería reforzada en la base de datos (hoy se controla en la app)
+## Camino a las pruebas gratis con varias barberías (en este orden)
+1. ⬜ **Ejecutar la migración 006** en el SQL Editor y volver a marcar los barberos de los servicios (docs/PASO_A_PASO.md, sección N)
+2. ⬜ **Probar tú todo el recorrido** en tu Supabase actual y anotar fallas: crear barbería → admin → barbero con foto → servicio → horario → reservar como cliente → cambiar y cancelar → cobrar → liquidar → recordatorio (Cron Jobs → Run) → eliminar barbería de ensayo
+3. ⬜ Corregir lo que salga del punto 2 (aquí está la mayor parte del trabajo que queda)
+4. ⬜ Recuperar contraseña por correo ("olvidé mi contraseña"): hoy solo la restablece el superadmin al admin y el admin al barbero; si tú olvidas la tuya hay que cambiarla desde Supabase. Requiere correo propio (SMTP, por ejemplo Resend) porque el correo gratis de Supabase es muy limitado
+5. ⬜ Proyecto `barbergo-prod` aparte en Supabase con las migraciones 001 a 006 y tu superadmin nuevo; variables de Vercel apuntando a ese
+6. ⬜ Respaldos: el plan gratis de Supabase no los tiene y se pausa tras una semana sin uso. Con clientes reales, Pro (US$25/mes) o respaldo manual cada semana
+7. ⬜ Antibot Turnstile activado (docs/PASO_A_PASO.md, sección H) y `CRON_SECRET` puesto
+8. ⬜ Suspensión reforzada en la base: hoy una barbería suspendida queda en solo lectura desde la app, pero la base aún permitiría escribir a quien llame directo a la API con su sesión
+9. ⬜ Guía corta de uso para las barberías (una página con capturas) y un WhatsApp tuyo para reportes de fallas
+10. ⬜ Elegir 2 o 3 barberías piloto y acompañarlas la primera semana
 
-## Antes de cobrar a la primera barbería
-- ⬜ Proyecto `barbergo-prod` aparte en Supabase (Pro, con respaldos) y Vercel Pro o Hostinger
-- ⬜ Antibot Cloudflare Turnstile activado
-- ⬜ Revisión legal de `/privacidad` y términos del servicio
-- ⬜ Dominio barbergo.co (aprox. US$30 al año, sin comprarlo aún) y marca (consulta en la SIC)
+## Antes de cobrar
+- ⬜ Vercel Pro (US$20/mes) o Hostinger. Vercel gratis es solo uso personal no comercial; con negocios ajenos es zona gris
+- ⬜ Supabase Pro con respaldos
+- ⬜ Revisión legal de `/privacidad` y términos del servicio (datos personales, Ley 1581 de 2012)
+- ⬜ Dominio barbergo.co (cerca de US$30 al año) y consulta de la marca en la SIC
+- ⬜ Definir planes y precios ($29.900 / $59.900 / $99.900 son propuestas) y cómo se cobra (hoy: Nequi a mano)
 - ⬜ Guía completa en `docs/SALIR_A_PRODUCCION.md`
-- ⬜ Piloto con una barbería real
+
+## Después del piloto (según lo que pidan las barberías)
+- ⬜ WhatsApp oficial (Cloud API de Meta): confirmación y recordatorio al cliente con botón "Confirmo asistencia", aviso al barbero. Plan en `docs/WHATSAPP.md`. Antes hay que crear la línea, la cuenta de Meta y verificar el negocio (puede tardar)
+- ⬜ Cuenta del cliente para ver sus citas en cualquier celular (código por WhatsApp o SMS: tiene costo; depende del punto anterior)
+- ⬜ Estadísticas más completas (horas pico, clientes que no vuelven, comparativo entre meses)
+- ⬜ Plan por barbería con límites (cantidad de barberos, funciones)
+- ⬜ Zona horaria por barbería (hoy todo es hora de Colombia)
 
 ## Decisiones tuyas pendientes
 - ¿Porcentaje por barbero, arriendo de silla o ambos? (hoy: porcentaje)
 - ¿Planes de $29.900, $59.900 y $99.900?
-- ¿Qué barbería hará el piloto?
+- ¿Qué barberías harán el piloto?

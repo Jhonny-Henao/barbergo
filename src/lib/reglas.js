@@ -1,6 +1,12 @@
 export const MAX_CITAS_ACTIVAS = 2;
 export const DIAS_MAXIMOS = 30;
-export const HORAS_PARA_CANCELAR = 2;
+// El cliente puede cambiar o cancelar su cita en línea hasta el momento en que empieza (0 horas de anticipación).
+export const HORAS_PARA_CANCELAR = 0;
+export const citaCambiable = (c, ahora = Date.now()) =>
+  c.estado === 'confirmada' && new Date(c.inicio).getTime() > ahora + HORAS_PARA_CANCELAR * 3600000;
+
+/** Días que faltan para el vencimiento (negativo si ya venció). Fechas 'YYYY-MM-DD'. */
+export const diasParaVencer = (susc, hoy) => (susc ? Math.round((Date.parse(susc.vence_el) - Date.parse(hoy)) / 86400000) : null);
 
 /** Devuelve 'activa' | 'por_vencer' | 'en_gracia' | 'suspendida'. Fechas 'YYYY-MM-DD'. */
 export function estadoSuscripcion(susc, hoy) {

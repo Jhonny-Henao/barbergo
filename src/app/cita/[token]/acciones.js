@@ -15,7 +15,7 @@ export async function cancelar(formData) {
   if (!token.success) redirect('/');
   const { data } = await clienteAdmin().from('citas').update({ estado: 'cancelada' })
     .eq('token_gestion', token.data).eq('estado', 'confirmada').gt('inicio', tope()).select('id');
-  if (!data?.length) volver(`/cita/${token.data}`, 'error', `Solo puedes cancelar hasta ${HORAS_PARA_CANCELAR} horas antes. Llama a la barbería.`);
+  if (!data?.length) volver(`/cita/${token.data}`, 'error', 'Esta cita ya empezó o ya no está activa, así que no se puede cancelar en línea');
   avisarBarbero(data[0].id, 'Cita cancelada');
   redirect(`/cita/${token.data}`);
 }
@@ -27,7 +27,7 @@ export async function reprogramar(formData) {
   const inicio = new Date(String(formData.get('inicio')));
   if (Number.isNaN(inicio.getTime())) volver(ruta, 'error', 'Elige una hora');
   const cita = await citaPorToken(token.data);
-  if (!cita?.cambiable) volver(ruta, 'error', 'Esta cita ya no se puede cambiar');
+  if (!cita?.cambiable) volver(ruta, 'error', 'Esta cita ya empezó o ya no está activa, así que no se puede cambiar');
 
   let libres; let fallo;
   try { libres = await horasParaMover(cita, fechaBogota(inicio)); } catch (e) { fallo = e.message; }

@@ -2,7 +2,8 @@ import { Banknote, CalendarDays, TrendingUp, UserX } from 'lucide-react';
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Dato, Seccion, Barras, Vacio, Estado } from '@/components/ui';
 import { Copiar } from '@/components/cliente';
-import { pesos, comision } from '@/lib/reglas';
+import { pesos, comision, diasParaVencer } from '@/lib/reglas';
+import { textoSuscripcion } from '@/lib/vencimiento';
 import { fechaBogota, aInstante, sumarDias, hora, diaCorto } from '@/lib/tiempo';
 
 export default async function Admin({ searchParams }) {
@@ -36,7 +37,7 @@ export default async function Admin({ searchParams }) {
       <Aviso error={error} />
       {estado !== 'activa' && (
         <p className="mb-4 rounded-lg border border-alerta/40 bg-alerta/10 p-3 text-sm text-alerta">
-          Suscripción {estado.replace('_', ' ')}{susc ? `, vence ${susc.vence_el}` : ''}. Comunícate con BarberGo para renovar.
+          {textoSuscripcion(estado, diasParaVencer(susc, hoy), susc?.vence_el, susc?.dias_gracia)} Comunícate con BarberGo para renovar.
         </p>
       )}
       <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">

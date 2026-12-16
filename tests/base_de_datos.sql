@@ -115,3 +115,36 @@ select liquidar('20000000-0000-4000-8000-000000000002','2026-03-01','2026-03-31'
 do $$ begin assert (select total from liquidaciones where desde='2026-03-01')=10000, 'FALLO: liquidar no incluyó la cita vencida'; raise notice 'OK liquidar incluye lo vencido'; end $$;
 do $$ begin perform marcar_cita((select id from citas where inicio='2026-03-05 10:00-05'),'no_asistio',null,0); raise exception 'FALLO: corrigió una liquidada';
  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK liquidada no se corrige'; end $$;
+
+-- ── Migración 005: superadmin ──
+reset role;
+\i supabase/migrations/005_superadmin.sql
+-- superadmin = usuario 3 (barbería Dos); la barbería Uno tiene citas completadas y vencidas
+update perfiles set es_superadmin=true where id='00000000-0000-4000-8000-000000000003';
+set role authenticated;
+set app.uid='00000000-0000-4000-8000-000000000001';
+do $$ begin perform facturacion_barberias(6); raise exception 'FALLO: un admin vio la facturación';
+ exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK facturación solo superadmin'; end $$;
+set app.uid='00000000-0000-4000-8000-000000000003';
+do $$ declare t bigint; begin
+  select coalesce(sum(ingresos),0) into t from facturacion_barberias(36) where barberia_id='10000000-0000-4000-8000-000000000001';
+  assert t = (select coalesce(sum(precio),0) from citas where estado='completada' or (estado in ('confirmada','en_curso') and fin<=now())), 'FALLO: facturación no cuadra';
+  raise notice 'OK facturación cuadra (%)', t; end $$;
+set app.uid='00000000-0000-4000-8000-000000000001';
+do $$ begin perform eliminar_barberia('10000000-0000-4000-8000-000000000002'); raise exception 'FALLO: usuario eliminó barbería';
+ exception when insufficient_privilege then raise notice 'OK eliminar solo servidor'; end $$;
+do $$ begin perform 1 from recordatorios_suscripcion; raise exception 'FALLO: usuario lee recordatorios';
+ exception when insufficient_privilege then raise notice 'OK recordatorios solo servidor'; end $$;
+reset role; set role service_role;
+insert into suscripciones(barberia_id,plan,precio_mensual,vence_el) values ('10000000-0000-4000-8000-000000000001','Barbería',59900,'2027-01-01');
+insert into recordatorios_suscripcion(barberia_id,vence_el,dias) values ('10000000-0000-4000-8000-000000000001','2027-01-01',3);
+do $$ begin insert into recordatorios_suscripcion(barberia_id,vence_el,dias) values ('10000000-0000-4000-8000-000000000001','2027-01-01',3);
+ raise exception 'FALLO: aviso duplicado'; exception when unique_violation then raise notice 'OK no duplica avisos'; end $$;
+do $$ begin perform eliminar_barberia('10000000-0000-4000-8000-000000000001'); raise exception 'FALLO: eliminó una activa';
+ exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK exige desactivar primero'; end $$;
+update barberias set activa=false where id='10000000-0000-4000-8000-000000000001';
+select eliminar_barberia('10000000-0000-4000-8000-000000000001');
+do $$ begin assert (select count(*) from barberias)=1 and (select count(*) from citas)=0 and (select count(*) from equipo where barberia_id='10000000-0000-4000-8000-000000000001')=0
+  and (select count(*) from recordatorios_suscripcion)=0 and (select count(*) from liquidaciones)=0, 'FALLO: quedaron datos';
+  assert (select count(*) from barberias where id='10000000-0000-4000-8000-000000000002')=1 and (select count(*) from equipo where barberia_id='10000000-0000-4000-8000-000000000002')=1, 'FALLO: tocó otra barbería';
+  raise notice 'OK eliminar borra todo y solo lo suyo'; end $$;

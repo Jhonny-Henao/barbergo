@@ -122,3 +122,18 @@ Sin esa migración la app sigue funcionando, pero las citas no se cobran solas (
 ## K. Avisos en iPhone
 Safari → tu página → Compartir → **Agregar a inicio** → abrir BarberGo desde el ícono nuevo → iniciar sesión →
 Mi agenda → **Activar avisos** → Permitir → Probar. Necesita iOS 16.4 o superior. Brave y Chrome en iPhone no sirven para el primer paso.
+
+## L. Migración 005 y recordatorios de vencimiento
+1. En Supabase → SQL Editor, ejecuta **una vez** `supabase/migrations/005_superadmin.sql`, **antes** de subir el código.
+2. Inventa una clave larga con solo letras y números (mínimo 16). En Vercel → Settings → Environment Variables agrega
+   `CRON_SECRET` con esa clave, en **Production**. Opcional: `NEXT_PUBLIC_DATOS_PAGO` (ej: `Nequi 300 123 4567`) para
+   que salga en el mensaje de cobro.
+3. Sube el código (`git push`) o haz **Redeploy**. El archivo `vercel.json` registra el recordatorio diario.
+4. Comprueba que existe: Vercel → tu proyecto → Observability → Schedules → Cron Jobs. Debe aparecer `/api/cron/recordatorios`.
+5. Para probarlo sin esperar, en Cron Jobs toca **Run** (o abre el enlace desde Vercel). La respuesta lista las barberías avisadas.
+   Los cron solo corren en la versión de **producción**, no en las de vista previa.
+
+Cómo funciona: cada mañana se revisa cuánto falta para cada vencimiento. Si faltan 3, 2 o 1 días (una sola vez) o vence hoy,
+le llega un aviso al celular de los admins de esa barbería y a ti un resumen. Los admins que no tienen avisos activados salen
+marcados "sin avisos, escríbele": para ellos usa el botón **Cobrar por WhatsApp** de tu panel. El plan gratis de Vercel solo
+permite un cron al día y lo ejecuta en cualquier minuto de esa hora (entre las 8:00 y las 8:59 de Colombia).

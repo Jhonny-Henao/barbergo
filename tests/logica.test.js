@@ -77,3 +77,55 @@ test('el calendario escapa comas y saltos de línea', async () => {
   assert.equal(ics.match(/^END:VEVENT/gm).length, 1);
   assert.match(ics, /DTSTART:20270105T140000Z/);
 });
+
+// ── Vencimiento de suscripciones ──
+import { diasParaVencer, citaCambiable } from '../src/lib/reglas.js';
+import { tipoRecordatorio, avisoVencimiento, mensajeCobro, enlaceWhatsApp } from '../src/lib/vencimiento.js';
+
+test('días para vencer', () => {
+  assert.equal(diasParaVencer({ vence_el: '2026-12-18' }, '2026-12-15'), 3);
+  assert.equal(diasParaVencer({ vence_el: '2026-12-15' }, '2026-12-15'), 0);
+  assert.equal(diasParaVencer({ vence_el: '2026-12-10' }, '2026-12-15'), -5);
+  assert.equal(diasParaVencer(null, '2026-12-15'), null);
+});
+
+test('qué recordatorio toca', () => {
+  assert.equal(tipoRecordatorio(3), 3);
+  assert.equal(tipoRecordatorio(2), 3);   // si el día 3 no corrió, se envía el 2
+  assert.equal(tipoRecordatorio(1), 3);
+  assert.equal(tipoRecordatorio(0), 0);
+  assert.equal(tipoRecordatorio(4), null);
+  assert.equal(tipoRecordatorio(-1), null);
+});
+
+test('textos de vencimiento', () => {
+  assert.match(avisoVencimiento(3, '2026-12-18').cuerpo, /vence en 3 días/);
+  assert.match(avisoVencimiento(1, '2026-12-16').cuerpo, /vence mañana/);
+  assert.equal(avisoVencimiento(0, '2026-12-15').titulo, 'Tu suscripción vence hoy');
+  assert.match(mensajeCobro('El Corte', -2, '2026-12-13'), /venció hace 2 días/);
+  assert.match(mensajeCobro('El Corte', 3, '2026-12-18', 'Nequi 300'), /Nequi 300/);
+});
+
+test('enlace de WhatsApp', () => {
+  const u = new URL(enlaceWhatsApp('+573001234567', 'Hola & chao'));
+  assert.equal(u.pathname, '/573001234567');
+  assert.equal(u.searchParams.get('text'), 'Hola & chao');
+});
+
+test('el cliente puede cambiar o cancelar hasta que empieza la cita', () => {
+  const ahora = Date.parse('2026-12-16T15:00:00Z');
+  const c = (inicio, estado = 'confirmada') => ({ estado, inicio });
+  assert.equal(citaCambiable(c('2026-12-16T15:30:00Z'), ahora), true);   // faltan 30 min: antes no dejaba
+  assert.equal(citaCambiable(c('2026-12-16T15:01:00Z'), ahora), true);
+  assert.equal(citaCambiable(c('2026-12-16T15:00:00Z'), ahora), false);  // ya empezó
+  assert.equal(citaCambiable(c('2026-12-16T14:00:00Z'), ahora), false);
+  assert.equal(citaCambiable(c('2026-12-17T10:00:00Z', 'cancelada'), ahora), false);
+});
+
+import { textoSuscripcion } from '../src/lib/vencimiento.js';
+test('texto del banner de suscripción', () => {
+  assert.match(textoSuscripcion('por_vencer', 3, '2026-12-18'), /vence en 3 días/);
+  assert.match(textoSuscripcion('por_vencer', 0, '2026-12-15'), /vence hoy/);
+  assert.match(textoSuscripcion('en_gracia', -1, '2026-12-14', 3), /2 días de gracia/);
+  assert.match(textoSuscripcion('suspendida', -9, '2026-12-06'), /solo lectura/);
+});

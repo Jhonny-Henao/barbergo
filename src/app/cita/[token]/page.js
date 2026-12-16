@@ -90,7 +90,7 @@ export default async function Cita({ params, searchParams }) {
         <p className="mt-3 text-center"><Link className="text-sm underline" href={`/cita/${token}`}>Dejarla como está</Link></p>
       </>)}
 
-      {viva && !c.cambiable && <p className="mt-3 text-center text-sm text-suave">Ya no se puede cambiar en línea. Llama a la barbería.</p>}
+      {viva && !c.cambiable && <p className="mt-3 text-center text-sm text-suave">Esta cita ya empezó, así que ya no se puede cambiar en línea. Si necesitas algo, escríbele a la barbería.</p>}
       <p className="mt-6 text-center"><Link className="underline" href={`/b/${slug}`}>{viva ? 'Volver a la barbería' : 'Reservar otro turno'}</Link></p>
     </div>
   );

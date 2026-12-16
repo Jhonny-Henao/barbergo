@@ -1,0 +1,59 @@
+# Nota de relevo para el siguiente chat
+
+**Cómo usarla:** adjunta `barbergo.zip` (la versión más reciente) y escribe:
+> Lee CONTINUAR.md y README.md del zip y sigue con el siguiente paso pendiente.
+
+## Contexto
+- Dueño: Jhonny Alejandro Henao (Marinilla, Colombia), desarrollador que trabaja solo. Responder en español, claro y directo.
+- Quiere algo **profesional, que funcione bien y sea estable**, sin adornos. Dejar siempre README y esta nota al día.
+- Producto: SaaS para barberías. Roles: superadmin (Jhonny), admin de barbería, barbero; el cliente reserva sin cuenta.
+
+## Decisiones tomadas
+- Un solo proyecto Next.js 16 (App Router, JavaScript) + Tailwind 4 + Supabase. Despliegue en Hostinger (Node.js).
+- Seguridad por filas en la base. La clave secreta solo en servidor y siempre tras validar permisos.
+- Las citas no se borran: se cancelan. Precio y comisión se copian en cada cita.
+- Comisión por porcentaje (supuesto, por confirmar). Planes propuestos $29.900 / $59.900 / $99.900 (por confirmar).
+- Hora fija de Colombia (UTC-5) en el MVP. Máximo 2 citas activas por celular. Cancelar hasta 2 h antes.
+- Cobro de suscripción manual (Nequi); 1 mes = 30 días; 3 días de gracia.
+
+## Alojamiento (13 dic 2026)
+Aún sin presupuesto para Hostinger: se ensaya en **Vercel Hobby** (solo pruebas, no comercial) con Supabase de pruebas.
+Al cobrar: Vercel Pro o Hostinger. Guía en `docs/PASO_A_PASO.md`, secciones E y E2. El código va al repo privado `barbergo`.
+
+## Diseño (pedido explícito de Jhonny)
+No le gustó el diseño "suave". Referencia: dashboard oscuro con menú lateral, acento naranja, tarjetas y gráficas; con modo oscuro y claro.
+Usar los tokens de `src/app/globals.css` y los componentes de `src/components/` (no colores sueltos).
+
+## Dónde vamos (v0.7, 15 dic 2026)
+Código en el repo privado `barbergo` de Jhonny, desplegado en Vercel (barbergo-bay.vercel.app). Usa iPhone.
+Su GitHub no está conectado al chat: se le entregan los archivos cambiados en un zip que descomprime sobre su
+carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES.md`: mantenerla al día en cada entrega.**
+
+- v0.5: horas según la duración; app instalable y avisos push (VAPID). En computador funcionan; iPhone sin confirmar.
+- v0.6: reserva del cliente rediseñada (grabación de beunik.co como referencia), "Mis citas", fotos, Mi barbería.
+  "Mis citas" solo muestra lo reservado desde ese celular (cookie con tokens), a propósito.
+- v0.7: **migración `004_cobro_automatico.sql` (debe ejecutarla en Supabase)**. Las citas vencidas se cobran solas
+  en efectivo (`cobro_auto`); se corrigen desde la cita mientras no estén liquidadas. Se cierran al cargar el panel
+  (`src/lib/cierre.js`, una vez por petición) y dentro de `liquidar`; no hay cron. Next.js 16.5.2.
+
+## Diseño del cliente
+Pidió que sea mucho mejor que beunik. Mantener: un solo recorrido, pocos toques, fotos grandes, tiquete de turno,
+franja de barbería, títulos con `.titular`.
+
+## Siguiente paso
+Ver `PENDIENTES.md` (lista en orden). Primero corregir lo que Jhonny reporte al probar.
+
+## Qué pasarle a otro chat
+Lo mejor: el zip completo del proyecto (sin `node_modules`, `.next` ni `.env.local`) y el mensaje de abajo.
+Si el chat no admite zip, lo mínimo: `README.md`, `CONTINUAR.md`, `PENDIENTES.md`, `CLAUDE.md`, `package.json`,
+`supabase/migrations/*.sql` y solo los archivos de `src/` de lo que se vaya a tocar. Nunca pegar claves.
+
+## Mensaje para abrir otro chat
+> Lee CONTINUAR.md y README.md del zip y sigue con el siguiente paso pendiente.
+
+## Antes de entregar cada cambio
+`npm test`, `npm run build`, y si cambió la base: `tests/base_de_datos.sql` en un PostgreSQL vacío.
+Los cambios de base van en una migración nueva (004_…); no editar las ya aplicadas.
+
+## Pendiente de Jhonny
+¿Porcentaje, arriendo de silla o ambos? · Precios · Barbería piloto · Disponibilidad de barbergo.co y marca en la SIC.

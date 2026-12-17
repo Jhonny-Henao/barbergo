@@ -144,7 +144,7 @@ import { todasLasFilas } from '../src/lib/consultas.js';
 
 test('filtros de citas: valores raros se descartan', () => {
   const f = leerFiltros({ vista: 'todas', barbero: 'no-es-uuid', estado: 'borrar', desde: '2026-13-45', por: '9999', pagina: '-4' }, '2026-12-16');
-  assert.deepEqual(f, { vista: 'todas', fecha: '2026-12-16', barbero: '', estado: '', desde: '', hasta: '', por: 20, pagina: 1 });
+  assert.deepEqual(f, { vista: 'todas', fecha: '2026-12-16', dia: '', barbero: '', estado: '', desde: '', hasta: '', por: 20, pagina: 1 });
 });
 
 test('filtros de citas: valores válidos y fechas invertidas', () => {
@@ -171,4 +171,37 @@ test('todasLasFilas pide por tandas hasta traer todo', async () => {
   assert.equal(filas.length, 2503); assert.equal(pedidos.length, 3); assert.deepEqual(pedidos[2], [2000, 2999]);
   assert.equal((await todasLasFilas(async () => ({ data: [], error: null }))).length, 0);
   await assert.rejects(todasLasFilas(async () => ({ data: null, error: { message: 'x' } })));
+});
+
+import { contarBarberos, cuentaComoBarbero } from '../src/lib/reglas.js';
+
+test('vista por barbero: lee barbero y fecha opcional, y arma bien la dirección', () => {
+  const id = '2f0c8a1e-3b4d-4c5e-8f60-0123456789ab';
+  const f = leerFiltros({ vista: 'barbero', barbero: id, dia: '2026-12-10', pagina: '2' }, '2026-12-16');
+  assert.equal(f.vista, 'barbero'); assert.equal(f.barbero, id); assert.equal(f.dia, '2026-12-10');
+  assert.equal(urlCitas(f), `/admin/citas?vista=barbero&barbero=${id}&dia=2026-12-10&pagina=2`);
+  assert.equal(urlCitas(f, { dia: '', pagina: 1 }), `/admin/citas?vista=barbero&barbero=${id}`);
+  assert.equal(leerFiltros({ vista: 'barbero', dia: 'basura' }, '2026-12-16').dia, '');
+  assert.equal(leerFiltros({ vista: 'raro' }, '2026-12-16').vista, 'dia');
+});
+
+test('vista por día: muestra a todo el equipo, aunque venga un barbero en la dirección', () => {
+  const f = leerFiltros({ fecha: '2026-12-20', barbero: '2f0c8a1e-3b4d-4c5e-8f60-0123456789ab' }, '2026-12-16');
+  assert.equal(urlCitas(f), '/admin/citas?fecha=2026-12-20');
+  // al cambiar de pestaña conserva la fecha
+  assert.equal(urlCitas(f, { vista: 'barbero' }), '/admin/citas?vista=barbero&barbero=2f0c8a1e-3b4d-4c5e-8f60-0123456789ab');
+});
+
+test('contarBarberos cuenta barberos y admins que atienden, separando activos', () => {
+  const filas = [
+    { barberia_id: 'a', rol: 'admin', atiende_clientes: false, activo: true },
+    { barberia_id: 'a', rol: 'barbero', atiende_clientes: true, activo: true },
+    { barberia_id: 'a', rol: 'barbero', atiende_clientes: true, activo: false },
+    { barberia_id: 'b', rol: 'admin', atiende_clientes: true, activo: true },
+  ];
+  const c = contarBarberos(filas);
+  assert.deepEqual(c.get('a'), { total: 2, activos: 1 });
+  assert.deepEqual(c.get('b'), { total: 1, activos: 1 });
+  assert.equal(c.get('c'), undefined);
+  assert.equal(cuentaComoBarbero({ rol: 'admin', atiende_clientes: false }), false);
 });

@@ -26,7 +26,7 @@ export async function subirFotoBarbero(formData) {
 }
 
 export async function subirMiFoto(formData) {
-  const { barberiaId, miembro } = await exigirBarbero();
+  const { barberiaId, miembro } = await exigirBarbero({ escribir: true });
   return cambiarFoto(barberiaId, miembro.id, formData.get('foto'));
 }
 

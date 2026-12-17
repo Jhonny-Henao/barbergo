@@ -44,9 +44,15 @@ export async function exigirAdmin({ escribir = false } = {}) {
   return { ...s, barberiaId: s.miembro.barberia_id, susc, estado };
 }
 
-export async function exigirBarbero() {
+/** escribir=true bloquea cambios cuando la barbería está suspendida (la base de datos lo vuelve a comprobar). */
+export async function exigirBarbero({ escribir = false } = {}) {
   const s = await sesion();
   if (!s.miembro) redirect('/panel');
+  if (escribir) {
+    // El barbero no puede leer la suscripción: se lo pregunta a la base, que devuelve solo sí o no.
+    const { data: operativa } = await s.db.rpc('barberia_operativa', { b: s.miembro.barberia_id });
+    if (operativa !== true) redirect('/barbero?error=La barbería tiene la suscripción suspendida: no se pueden hacer cambios. Avisa al administrador');
+  }
   await cerrarVencidas(s.miembro.barberia_id);
   return { ...s, barberiaId: s.miembro.barberia_id };
 }

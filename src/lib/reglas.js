@@ -31,3 +31,18 @@ export function normalizarCelular(valor) {
 export const pesos = (n) => '$' + Math.round(n).toLocaleString('es-CO');
 export const comision = (cita) => Math.round((cita.precio * cita.comision_pct) / 100);
 export const ganancia = (cita) => comision(cita) + (cita.propina ?? 0);
+
+/** ¿Esta persona del equipo atiende clientes? (los barberos, y el admin cuando también corta). */
+export const cuentaComoBarbero = (m) => m.rol === 'barbero' || m.atiende_clientes === true;
+
+/** Barberos por barbería: { total, activos }. */
+export function contarBarberos(filas) {
+  const por = new Map();
+  for (const m of filas ?? []) {
+    if (!cuentaComoBarbero(m)) continue;
+    const c = por.get(m.barberia_id) ?? { total: 0, activos: 0 };
+    c.total += 1; if (m.activo) c.activos += 1;
+    por.set(m.barberia_id, c);
+  }
+  return por;
+}

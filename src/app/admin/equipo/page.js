@@ -3,12 +3,23 @@ import { Titulo, Aviso, Campo, Seccion } from '@/components/ui';
 import { Enviar, CampoClave } from '@/components/cliente';
 import { SubirFoto } from '@/components/SubirFoto';
 import { subirFotoBarbero } from '@/app/fotos';
-import { crearBarbero, actualizarBarbero, restablecerClave } from './acciones';
+import { clienteAdmin } from '@/lib/supabase/admin';
+import { crearBarbero, actualizarBarbero, restablecerClave, editarBarbero, eliminarBarbero } from './acciones';
 
 export default async function Equipo({ searchParams }) {
   const { db, barberiaId } = await exigirAdmin();
   const { error, ok } = await searchParams;
   const { data } = await db.from('equipo').select('*').eq('barberia_id', barberiaId).order('nombre_publico');
+
+  // Correo y celular no los puede leer el admin con su sesión: el servidor los pide solo de ESTE equipo, ya comprobado que es admin.
+  const barberos = (data ?? []).filter((m) => m.rol === 'barbero');
+  const ver = clienteAdmin();
+  const [{ data: perfiles }, correos] = await Promise.all([
+    barberos.length ? ver.from('perfiles').select('id, telefono').in('id', barberos.map((m) => m.usuario_id)) : { data: [] },
+    Promise.all(barberos.map((m) => ver.auth.admin.getUserById(m.usuario_id).then((r) => [m.usuario_id, r.data?.user?.email ?? '']))),
+  ]);
+  const celular = new Map((perfiles ?? []).map((p) => [p.id, p.telefono ?? '']));
+  const correo = new Map(correos);
 
   return (
     <>
@@ -26,7 +37,18 @@ export default async function Equipo({ searchParams }) {
           <Enviar className="btn-2">Guardar</Enviar>
         </form>
         {m.rol === 'barbero' && (
-          <details className="-mt-1 mb-4 px-2 text-sm">
+          <>
+          <details className="-mt-1 mb-2 px-2 text-sm">
+            <summary className="cursor-pointer text-suave">Editar datos de {m.nombre_publico}</summary>
+            <form action={editarBarbero} className="mt-2 grid max-w-2xl gap-3 sm:grid-cols-2">
+              <input type="hidden" name="id" value={m.id} />
+              <Campo etiqueta="Nombre" name="nombre" defaultValue={m.nombre_publico} />
+              <Campo etiqueta="Celular" name="celular" required={false} inputMode="tel" defaultValue={celular.get(m.usuario_id)} placeholder="300 123 4567" />
+              <Campo etiqueta="Correo (con el que entra)" name="correo" type="email" defaultValue={correo.get(m.usuario_id)} />
+              <div className="flex items-end"><Enviar className="btn-2">Guardar datos</Enviar></div>
+            </form>
+          </details>
+          <details className="mb-2 px-2 text-sm">
             <summary className="cursor-pointer text-suave">Cambiar contraseña de {m.nombre_publico}</summary>
             <form action={restablecerClave} className="mt-2 flex max-w-md items-end gap-2">
               <input type="hidden" name="id" value={m.id} />
@@ -34,6 +56,16 @@ export default async function Equipo({ searchParams }) {
               <Enviar className="btn-2">Cambiar</Enviar>
             </form>
           </details>
+          <details className="mb-4 px-2 text-sm">
+            <summary className="cursor-pointer text-mal">Eliminar a {m.nombre_publico}</summary>
+            <form action={eliminarBarbero} className="mt-2 grid max-w-2xl gap-3">
+              <input type="hidden" name="id" value={m.id} />
+              <p className="text-suave">Solo se puede eliminar a quien nunca tuvo citas, pagos ni adelantos (por ejemplo, uno creado por error). Si ya trabajó, desmarca <b>Activo</b> arriba: pierde el acceso y su historial se conserva.</p>
+              <label className="flex items-center gap-2"><input type="checkbox" name="confirmo" required /> Confirmo que quiero eliminar a {m.nombre_publico} para siempre</label>
+              <div><Enviar className="btn-2 !border-mal !text-mal">Eliminar barbero</Enviar></div>
+            </form>
+          </details>
+          </>
         )}
         </div>
       ))}

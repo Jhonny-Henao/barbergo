@@ -12,7 +12,7 @@ import { avisarBarbero } from '@/lib/push';
 const segura = (ruta) => (/^\/(barbero|admin\/citas)(\?[A-Za-z0-9_=&%.:-]{0,300})?$/.test(ruta) ? ruta : '/barbero');
 
 export async function marcarCita(formData) {
-  const { db, user } = await exigirBarbero();
+  const { db, user } = await exigirBarbero({ escribir: true });
   const ruta = segura(String(formData.get('ruta')));
   const d = validar(z.object({
     id: z.uuid(), estado: z.enum(['completada', 'no_asistio', 'cancelada']),
@@ -28,7 +28,7 @@ export async function marcarCita(formData) {
 
 /** Cliente que llega sin cita: queda a nombre de quien lo registra, desde ya. */
 export async function clienteSinCita(formData) {
-  const { barberiaId, miembro } = await exigirBarbero();
+  const { barberiaId, miembro } = await exigirBarbero({ escribir: true });
   const d = validar(z.object({
     nombre: z.string().trim().min(2, 'Falta el nombre').max(60), celular: z.string(), servicio: z.uuid('Elige un servicio'),
   }), formData, '/barbero');

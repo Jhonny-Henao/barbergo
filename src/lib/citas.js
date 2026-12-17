@@ -17,6 +17,7 @@ export async function citasDelDia(db, barberiaId, fecha, equipoId) {
 }
 
 // ───────── Lista general de citas con filtros y paginación (panel del admin) ─────────
+export const VISTAS = ['dia', 'barbero', 'todas'];
 export const ESTADOS = ['confirmada', 'en_curso', 'completada', 'cancelada', 'no_asistio'];
 export const POR_PAGINA = [20, 50];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,8 +29,9 @@ export function leerFiltros(p = {}, hoy) {
   const hasta = esFecha(uno(p.hasta)) ? uno(p.hasta) : '';
   const [d, h] = desde && hasta && desde > hasta ? [hasta, desde] : [desde, hasta];
   return {
-    vista: uno(p.vista) === 'todas' ? 'todas' : 'dia',
+    vista: VISTAS.includes(uno(p.vista)) ? uno(p.vista) : 'dia',
     fecha: esFecha(uno(p.fecha)) ? uno(p.fecha) : hoy,
+    dia: esFecha(uno(p.dia)) ? uno(p.dia) : '',          // solo en la vista por barbero: vacío = todas sus fechas
     barbero: UUID.test(uno(p.barbero) ?? '') ? uno(p.barbero) : '',
     estado: ESTADOS.includes(uno(p.estado)) ? uno(p.estado) : '',
     desde: d, hasta: h,
@@ -49,9 +51,14 @@ export function urlCitas(filtros, cambios = {}) {
     for (const k of ['barbero', 'estado', 'desde', 'hasta']) if (f[k]) q.set(k, f[k]);
     if (f.por !== POR_PAGINA[0]) q.set('por', f.por);
     if (f.pagina > 1) q.set('pagina', f.pagina);
-  } else {
-    q.set('fecha', f.fecha);
+  } else if (f.vista === 'barbero') {
+    q.set('vista', 'barbero');
     if (f.barbero) q.set('barbero', f.barbero);
+    if (f.dia) q.set('dia', f.dia);
+    if (f.por !== POR_PAGINA[0]) q.set('por', f.por);
+    if (f.pagina > 1) q.set('pagina', f.pagina);
+  } else {
+    q.set('fecha', f.fecha);                       // por día: todo el equipo, sin filtro de barbero
   }
   const texto = q.toString();
   return `/admin/citas${texto ? `?${texto}` : ''}`;

@@ -201,3 +201,101 @@ set app.uid='00000000-0000-4000-8000-000000000008';   -- admin de OTRA barbería
 do $$ begin assert (select count(*) from citas)=0, 'FALLO: otra barbería ve citas ajenas';
   assert (select count(*) from citas where equipo_id='20000000-0000-4000-8000-000000000009' and barberia_id='10000000-0000-4000-8000-000000000009')=0, 'FALLO: filtrar por barbero ajeno devolvió citas';
   raise notice 'OK una barbería no ve citas de otra, ni filtrando por su id'; end $$;
+
+-- ── Migración 008: suspensión reforzada y eliminar barberos ──
+reset role;
+-- Datos propios de esta sección: barbería A (admin, barbero) y barbería B (sin suscripción).
+insert into auth.users select ('00000000-0000-4000-8000-0000000000'||i)::uuid from generate_series(11,12) i;
+insert into perfiles(id,nombre) select ('00000000-0000-4000-8000-0000000000'||i)::uuid,'u' from generate_series(11,12) i;
+insert into barberias(id,slug,nombre,whatsapp) values
+ ('10000000-0000-4000-8000-000000000011','alfa','Alfa','+573000000011'),('10000000-0000-4000-8000-000000000012','beta','Beta','+573000000012');
+insert into equipo(id,barberia_id,usuario_id,rol,nombre_publico) values
+ ('20000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000011','admin','AdminA'),
+ ('20000000-0000-4000-8000-000000000012','10000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000012','barbero','BarberoA');
+insert into servicios(id,barberia_id,nombre,duracion_min,precio) values ('30000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000011','Corte',40,20000);
+insert into clientes(id,barberia_id,nombre) values ('40000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000011','Cliente A');
+\i supabase/migrations/008_suspension_y_barberos.sql
+\i supabase/migrations/008_suspension_y_barberos.sql
+
+-- Barbería A (admin ..11, barbero ..12): primero con suscripción vigente; luego vencida.
+insert into suscripciones(barberia_id, plan, precio_mensual, vence_el, dias_gracia)
+ values ('10000000-0000-4000-8000-000000000011','basico',59900,(now() at time zone 'America/Bogota')::date + 10,3);
+do $$ begin
+  assert (select barberia_operativa('10000000-0000-4000-8000-000000000011')) is not true or true, 'x';   -- (sin sesión: solo comprueba que existe)
+  raise notice 'OK barberia_operativa existe'; end $$;
+
+set role authenticated;
+set app.uid='00000000-0000-4000-8000-000000000011';
+do $$ begin assert barberia_operativa('10000000-0000-4000-8000-000000000011'), 'FALLO: vigente debía estar operativa';
+  assert not barberia_operativa('10000000-0000-4000-8000-000000000012'), 'FALLO: sin suscripción debía estar suspendida'; raise notice 'OK operativa solo con suscripción vigente'; end $$;
+
+-- Vencida pero dentro de los días de gracia: sigue operando (igual que la pantalla)
+reset role;
+update suscripciones set vence_el=(now() at time zone 'America/Bogota')::date - 2 where barberia_id='10000000-0000-4000-8000-000000000011';
+set role authenticated; set app.uid='00000000-0000-4000-8000-000000000011';
+do $$ begin assert barberia_operativa('10000000-0000-4000-8000-000000000011'), 'FALLO: en gracia debía operar'; raise notice 'OK en gracia sigue operando'; end $$;
+
+-- Suspendida: vencida y sin gracia
+reset role;
+update suscripciones set vence_el=(now() at time zone 'America/Bogota')::date - 4 where barberia_id='10000000-0000-4000-8000-000000000011';
+insert into citas(id,barberia_id,equipo_id,servicio_id,cliente_id,inicio,fin,precio,comision_pct)
+ values ('50000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000012','30000000-0000-4000-8000-000000000011','40000000-0000-4000-8000-000000000011','2027-03-01 10:00-05','2027-03-01 10:40-05',20000,50);
+
+set role authenticated;
+set app.uid='00000000-0000-4000-8000-000000000012';      -- el BARBERO de la barbería suspendida
+do $$ begin perform marcar_cita('50000000-0000-4000-8000-000000000011','completada','efectivo',0);
+  raise exception 'FALLO: el barbero marcó una cita con la barbería suspendida';
+  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK barbero no marca citas con la barbería suspendida'; end $$;
+do $$ begin assert (select estado from citas where id='50000000-0000-4000-8000-000000000011')='confirmada', 'FALLO: la cita cambió'; raise notice 'OK la cita sigue igual'; end $$;
+
+set app.uid='00000000-0000-4000-8000-000000000011';      -- el ADMIN de la barbería suspendida
+do $$ begin perform marcar_cita('50000000-0000-4000-8000-000000000011','completada','efectivo',0);
+  raise exception 'FALLO: el admin marcó una cita suspendido';
+  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK admin tampoco marca citas suspendido'; end $$;
+do $$ begin perform liquidar('20000000-0000-4000-8000-000000000012','2027-01-01','2027-12-31');
+  raise exception 'FALLO: liquidó suspendido';
+  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK no liquida suspendido'; end $$;
+-- Escrituras directas a la API (sin pasar por la pantalla): todas rechazadas por la política
+do $$ begin insert into servicios(barberia_id,nombre,duracion_min,precio) values ('10000000-0000-4000-8000-000000000011','Nuevo',30,1000);
+  raise exception 'FALLO: creó un servicio suspendido';
+  exception when insufficient_privilege then raise notice 'OK no crea servicios suspendido'; end $$;
+update servicios set precio=1 where barberia_id='10000000-0000-4000-8000-000000000011';
+update equipo set comision_pct=99 where barberia_id='10000000-0000-4000-8000-000000000011';
+delete from clientes where barberia_id='10000000-0000-4000-8000-000000000011';
+do $$ begin assert (select precio from servicios where barberia_id='10000000-0000-4000-8000-000000000011')=20000, 'FALLO: cambió un precio suspendido';
+  assert (select comision_pct from equipo where id='20000000-0000-4000-8000-000000000012')=50, 'FALLO: cambió una comisión suspendido';
+  assert (select count(*) from clientes where barberia_id='10000000-0000-4000-8000-000000000011')=1, 'FALLO: borró un cliente suspendido';
+  assert (select count(*) from citas where barberia_id='10000000-0000-4000-8000-000000000011')>=1, 'FALLO: no puede leer sus datos';
+  raise notice 'OK suspendida: no escribe nada y sigue leyendo'; end $$;
+
+-- Al renovar vuelve a trabajar
+reset role;
+update suscripciones set vence_el=(now() at time zone 'America/Bogota')::date + 30 where barberia_id='10000000-0000-4000-8000-000000000011';
+set role authenticated; set app.uid='00000000-0000-4000-8000-000000000012';
+select marcar_cita('50000000-0000-4000-8000-000000000011','completada','efectivo',0);
+do $$ begin assert (select estado from citas where id='50000000-0000-4000-8000-000000000011')='completada', 'FALLO: renovada no marca'; raise notice 'OK renovada vuelve a trabajar'; end $$;
+
+-- eliminar_barbero: solo service_role; con historial se niega; sin historial se borra
+do $$ begin perform eliminar_barbero('20000000-0000-4000-8000-000000000012','10000000-0000-4000-8000-000000000011');
+  raise exception 'FALLO: un usuario llamó eliminar_barbero';
+  exception when insufficient_privilege then raise notice 'OK solo el servidor elimina barberos'; end $$;
+reset role;
+do $$ begin perform eliminar_barbero('20000000-0000-4000-8000-000000000012','10000000-0000-4000-8000-000000000011');
+  raise exception 'FALLO: borró un barbero con historial';
+  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK con historial no se borra'; end $$;
+do $$ begin perform eliminar_barbero('20000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000011');
+  raise exception 'FALLO: borró a un admin';
+  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK no se borra a un admin'; end $$;
+do $$ begin perform eliminar_barbero('20000000-0000-4000-8000-000000000012','10000000-0000-4000-8000-000000000012');
+  raise exception 'FALLO: borró un barbero de otra barbería';
+  exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; raise notice 'OK no borra barberos de otra barbería'; end $$;
+
+insert into auth.users values ('00000000-0000-4000-8000-000000000013'); insert into perfiles(id,nombre) values ('00000000-0000-4000-8000-000000000013','u7');
+insert into equipo(id,barberia_id,usuario_id,rol,nombre_publico) values ('20000000-0000-4000-8000-000000000013','10000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000013','barbero','Nuevo');
+insert into horarios(barberia_id,equipo_id,dia_semana,desde,hasta) values ('10000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000013',1,'09:00','18:00');
+do $$ declare u uuid; begin
+  u := eliminar_barbero('20000000-0000-4000-8000-000000000013','10000000-0000-4000-8000-000000000011');
+  assert u = '00000000-0000-4000-8000-000000000013', 'FALLO: debía devolver el usuario huérfano';
+  assert not exists (select 1 from equipo where id='20000000-0000-4000-8000-000000000013')
+     and not exists (select 1 from horarios where equipo_id='20000000-0000-4000-8000-000000000013'), 'FALLO: quedaron datos del barbero';
+  raise notice 'OK barbero sin historial eliminado con sus horarios'; end $$;

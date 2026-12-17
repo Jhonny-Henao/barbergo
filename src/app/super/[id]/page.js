@@ -4,7 +4,7 @@ import { ArrowLeft, Banknote, CalendarCheck, UserX, Users, Scissors, BellRing, M
 import { exigirSuperadmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo, Dato, Seccion, Estado, Barras, Vacio } from '@/components/ui';
 import { Enviar } from '@/components/cliente';
-import { estadoSuscripcion, diasParaVencer, pesos } from '@/lib/reglas';
+import { estadoSuscripcion, diasParaVencer, pesos, cuentaComoBarbero } from '@/lib/reglas';
 import { fechaBogota, ultimosMeses } from '@/lib/tiempo';
 import { mensajeCobro, enlaceWhatsApp } from '@/lib/vencimiento';
 import { cambiarEstadoBarberia, editarBarberia, editarSuscripcion, enviarRecordatorio, eliminarBarberia } from '../acciones';
@@ -21,7 +21,7 @@ export default async function Detalle({ params, searchParams }) {
     db.from('barberias').select('id, nombre, slug, whatsapp, direccion, ciudad, activa, creada_en').eq('id', id).maybeSingle(),
     db.from('suscripciones').select('plan, precio_mensual, vence_el, dias_gracia').eq('barberia_id', id).maybeSingle(),
     db.from('pagos_suscripcion').select('id, monto, meses, metodo, fecha').eq('barberia_id', id).order('fecha', { ascending: false }).limit(12),
-    db.from('equipo').select('id, nombre_publico, rol, activo').eq('barberia_id', id).order('rol').order('nombre_publico'),
+    db.from('equipo').select('id, nombre_publico, rol, activo, atiende_clientes').eq('barberia_id', id).order('rol').order('nombre_publico'),
     db.rpc('facturacion_barberias', { p_meses: 6 }),
     db.from('clientes').select('id', { count: 'exact', head: true }).eq('barberia_id', id),
   ]);
@@ -39,7 +39,7 @@ export default async function Detalle({ params, searchParams }) {
   const estado = b.activa ? estadoSuscripcion(s, hoy) : 'desactivada';
   const dias = diasParaVencer(s, hoy);
   const cuando = dias === null ? '' : dias > 0 ? `faltan ${dias} día${dias === 1 ? '' : 's'}` : dias === 0 ? 'vence hoy' : `venció hace ${-dias} día${dias === -1 ? '' : 's'}`;
-  const barberos = (equipo ?? []).filter((m) => m.activo).length;
+  const barberos = (equipo ?? []).filter((m) => m.activo && cuentaComoBarbero(m)).length;
   const wa = s ? enlaceWhatsApp(b.whatsapp, mensajeCobro(b.nombre, dias, s.vence_el, process.env.NEXT_PUBLIC_DATOS_PAGO)) : null;
 
   return (

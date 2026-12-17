@@ -1,5 +1,5 @@
 # BarberGo · Lista de pendientes
-Última actualización: 15 dic 2026 (v0.9.0). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
+Última actualización: 16 dic 2026 (v0.10.0). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
 Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del piloto.
 
 ## Construido
@@ -11,6 +11,10 @@ Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del pil
 - 🟡 Recordatorio de vencimiento (cron diario + aviso al celular)
 - 🟡 Precio distinto por barbero (migración 006)
 - 🟡 Cambio de contraseñas (superadmin a admin, admin a sus barberos, cada uno la suya)
+- 🟡 Citas del admin con tres vistas: Por día (todo el equipo), Por barbero (con fecha opcional) y Todas las citas; los filtros de día y barbero se aplican solos al elegir (v0.10)
+- 🟡 Admin → Barberos: editar nombre, celular y correo; eliminar barberos sin historial (con historial se desactivan) (v0.10)
+- 🟡 Superadmin: columna "Barberos" por barbería (activos de total) y total en la plataforma (v0.10)
+- 🟡 Suspensión reforzada en la base de datos (migración 008): una barbería suspendida no puede escribir nada, ni por la API; el barbero también queda bloqueado en la app (v0.10)
 - 🟡 Login con logo y marca en celular (v0.9)
 - 🟡 Citas del admin: filtro por barbero, estado y fechas; vista "Todas las citas" con 20 o 50 por página (v0.9)
 - 🟡 Consultas más livianas: el panel y las liquidaciones ya no se cortan en 1000 filas; menos consultas repetidas; cobro automático como máximo una vez por minuto por barbería (v0.9)
@@ -18,14 +22,14 @@ Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del pil
 - ✅ Next.js 16.5.2
 
 ## Camino a las pruebas gratis con varias barberías (en este orden)
-1. ⬜ **Ejecutar las migraciones 006 y 007** en el SQL Editor y volver a marcar los barberos de los servicios (docs/PASO_A_PASO.md, secciones N y O)
+1. ⬜ **Ejecutar las migraciones 006, 007 y 008** en el SQL Editor y volver a marcar los barberos de los servicios (docs/PASO_A_PASO.md, secciones N, O y P)
 2. ⬜ **Probar tú todo el recorrido** en tu Supabase actual y anotar fallas: crear barbería → admin → barbero con foto → servicio → horario → reservar como cliente → cambiar y cancelar → cobrar → liquidar → recordatorio (Cron Jobs → Run) → eliminar barbería de ensayo
 3. ⬜ Corregir lo que salga del punto 2 (aquí está la mayor parte del trabajo que queda)
 4. ⬜ Recuperar contraseña por correo ("olvidé mi contraseña"): hoy solo la restablece el superadmin al admin y el admin al barbero; si tú olvidas la tuya hay que cambiarla desde Supabase. Requiere correo propio (SMTP, por ejemplo Resend) porque el correo gratis de Supabase es muy limitado
 5. ⬜ Proyecto `barbergo-prod` aparte en Supabase con las migraciones 001 a 006 y tu superadmin nuevo; variables de Vercel apuntando a ese
 6. ⬜ Respaldos: el plan gratis de Supabase no los tiene y se pausa tras una semana sin uso. Con clientes reales, Pro (US$25/mes) o respaldo manual cada semana
 7. ⬜ Antibot Turnstile activado (docs/PASO_A_PASO.md, sección H) y `CRON_SECRET` puesto
-8. ⬜ Suspensión reforzada en la base: hoy una barbería suspendida queda en solo lectura desde la app, pero la base aún permitiría escribir a quien llame directo a la API con su sesión
+8. ✅ Suspensión reforzada en la base (migración 008, falta probar con Supabase real: deja vencer una barbería de ensayo y prueba marcar una cita como barbero)
 9. ⬜ Guía corta de uso para las barberías (una página con capturas) y un WhatsApp tuyo para reportes de fallas
 10. ⬜ Elegir 2 o 3 barberías piloto y acompañarlas la primera semana
 

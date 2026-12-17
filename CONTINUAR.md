@@ -50,6 +50,13 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
   `equipo_servicios.precio` (null = precio general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página
   pública, al reservar y en "cliente sin cita". Se edita en Admin → Servicios. Si la 006 no está ejecutada, guardar un servicio
   falla con "No se pudieron asignar los barberos" (y se pierden las asignaciones de ese servicio: hay que volver a marcarlas).
+- v0.10.0: **migración `008_suspension_y_barberos.sql` (Jhonny la ejecuta en el SQL Editor; repetible)**.
+  `barberia_operativa(b)` (vence_el + días de gracia, hora de Colombia; el superadmin siempre pasa) + políticas RESTRICTIVAS de insert/update/delete
+  en las tablas de la barbería + `marcar_cita`, `liquidar` y `anular_liquidacion` la revisan. Lectura no se bloquea. `exigirBarbero({ escribir: true })`
+  pregunta `barberia_operativa` por RPC (el barbero no puede leer la suscripción). `eliminar_barbero(id, barberia)` (solo service_role) borra solo sin historial.
+  Admin → Citas: vistas `dia` | `barbero` | `todas` (`VISTAS` en `src/lib/citas.js`); `FiltrosCitas.js` (cliente) navega solo al cambiar fecha o barbero.
+  Admin → Barberos: `editarBarbero` (correo con `auth.admin.updateUserById`; si la persona está en más de un equipo solo cambia el nombre público) y `eliminarBarbero`.
+  Superadmin: `contarBarberos` en `src/lib/reglas.js`.
 - v0.9.0: **migración `007_indices.sql` (Jhonny la ejecuta en el SQL Editor; repetible)**. Login con `Marca` (logo `/icono-192.png` + BarberGo).
   Admin → Citas: `VistaCitas.js` (presentación) + `page.js` (consultas). Dos vistas: "Por día" (con filtro por barbero) y "Todas las citas"
   (filtros barbero/estado/desde/hasta, 20 o 50 por página, `citasPagina` con `count: exact` y `range`). Filtros y direcciones en

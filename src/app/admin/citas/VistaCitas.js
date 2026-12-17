@@ -4,6 +4,7 @@ import { Enviar } from '@/components/cliente';
 import { Titulo, Aviso } from '@/components/ui';
 import { ListaCitas } from '@/components/ListaCitas';
 import { Paginador } from '@/components/Paginador';
+import { FiltrosCitas } from '@/components/FiltrosCitas';
 import { urlCitas, ESTADOS, POR_PAGINA } from '@/lib/citas';
 import { pasarCita } from './acciones';
 
@@ -12,24 +13,30 @@ const NOMBRE_ESTADO = { confirmada: 'Confirmada', en_curso: 'En curso', completa
 /** Pantalla de citas del admin (sin consultas: recibe los datos ya listos). */
 export function VistaCitas({ f, lista, equipo, slug, error, ok }) {
   const todas = f.vista === 'todas';
+  const porBarbero = f.vista === 'barbero';
   const paraFiltrar = equipo ?? [];                       // incluye a quienes ya no están activos: sus citas siguen en el historial
   const paraPasar = paraFiltrar.filter((b) => b.activo);
   const pagina = lista.pagina ?? 1;
   const ruta = urlCitas(f, { pagina });
-  const mes = (todas ? f.desde || f.fecha : f.fecha).slice(0, 7);
+  const mes = (todas ? f.desde || f.fecha : porBarbero ? f.dia || f.fecha : f.fecha).slice(0, 7);
   const opcionesBarbero = <>
     <option value="">Todos los barberos</option>
     {paraFiltrar.map((b) => <option key={b.id} value={b.id}>{b.nombre_publico}{b.activo ? '' : ' (inactivo)'}</option>)}
   </>;
+  const pestanas = [['dia', 'Por día'], ['barbero', 'Por barbero'], ['todas', 'Todas las citas']];
+  const vacio = todas ? 'No hay citas con esos filtros.'
+    : porBarbero ? (f.dia ? 'Este barbero no tiene citas ese día.' : 'Este barbero todavía no tiene citas.')
+    : 'No hay citas este día.';
 
   return (
     <>
       <Titulo detalle="Todo el equipo" accion={<Link className="btn" href={`/b/${slug}`} target="_blank">Agendar cita</Link>}>Citas</Titulo>
       <Aviso error={error} ok={ok} />
 
-      <div className="mb-4 flex gap-2" role="tablist" aria-label="Vista de citas">
-        <Link role="tab" aria-selected={!todas} className={todas ? 'btn-2' : 'btn'} href={urlCitas(f, { vista: 'dia' })}>Por día</Link>
-        <Link role="tab" aria-selected={todas} className={todas ? 'btn' : 'btn-2'} href={urlCitas(f, { vista: 'todas', pagina: 1 })}>Todas las citas</Link>
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Vista de citas">
+        {pestanas.map(([v, nombre]) => (
+          <Link key={v} role="tab" aria-selected={f.vista === v} className={f.vista === v ? 'btn' : 'btn-2'} href={urlCitas(f, { vista: v, pagina: 1 })}>{nombre}</Link>
+        ))}
       </div>
 
       {todas ? (
@@ -48,16 +55,12 @@ export function VistaCitas({ f, lista, equipo, slug, error, ok }) {
           </div>
         </Form>
       ) : (
-        <Form action="" className="mb-4 flex flex-wrap items-end gap-2">
-          <label>Fecha<input type="date" name="fecha" defaultValue={f.fecha} /></label>
-          <label>Barbero<select name="barbero" defaultValue={f.barbero}>{opcionesBarbero}</select></label>
-          <Enviar className="btn-2">Ver</Enviar>
-        </Form>
+        <FiltrosCitas f={f} equipo={paraFiltrar} />
       )}
 
-      <ListaCitas citas={lista.citas} ruta={ruta} conBarbero barberos={paraPasar} pasar={pasarCita} fecha={f.fecha}
-        conFecha={todas} vacio={todas ? 'No hay citas con esos filtros.' : 'No hay citas este día.'} />
-      {todas && <Paginador pagina={pagina} paginas={lista.paginas} total={lista.total} por={f.por} opciones={POR_PAGINA}
+      <ListaCitas citas={lista.citas} ruta={ruta} conBarbero={!porBarbero} barberos={paraPasar} pasar={pasarCita} fecha={f.fecha}
+        conFecha={todas || porBarbero} vacio={vacio} />
+      {(todas || porBarbero) && <Paginador pagina={pagina} paginas={lista.paginas} total={lista.total} por={f.por} opciones={POR_PAGINA}
         enlace={(cambios) => urlCitas(f, cambios)} />}
       <a className="btn-2 mt-4" href={`/admin/citas/reporte?mes=${mes}`} download>Descargar el mes en Excel (CSV)</a>
     </>

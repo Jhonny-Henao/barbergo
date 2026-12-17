@@ -156,3 +156,13 @@ no debe salir ninguna línea `deleted:`. Si sale, no hagas commit y avísame.
 
 Qué cambia para ti: en Admin → Citas hay dos pestañas, **Por día** (con filtro por barbero) y **Todas las citas** (filtros por barbero, estado y fechas,
 con 20 o 50 por página). El login ahora muestra el logo y BarberGo arriba en el celular.
+
+## P. Migración 008 (suspensión reforzada y eliminar barberos)
+1. En Supabase → SQL Editor, pega y ejecuta `supabase/migrations/008_suspension_y_barberos.sql`. Se puede repetir.
+2. Desde ese momento, una barbería suspendida (suscripción vencida y sin días de gracia, o desactivada) no puede cambiar nada, ni siquiera llamando a la API directamente. Sigue pudiendo ver sus datos. Al renovar la suscripción vuelve a trabajar sola.
+3. Para probar: en `/super`, abre una barbería de ensayo y pon el vencimiento en una fecha pasada, con días de gracia en 0. Entra como su barbero e intenta cobrar una cita: debe decir que la suscripción está suspendida. Vuelve a poner una fecha futura y funciona.
+
+Qué cambia en pantalla:
+- **Citas:** pestañas Por día, Por barbero y Todas las citas. En las dos primeras, al elegir la fecha o el barbero se filtra solo.
+- **Barberos:** cada uno tiene "Editar datos" (nombre, celular, correo) y "Eliminar". Solo se elimina a quien nunca tuvo citas, pagos ni adelantos; los demás se desactivan y conservan su historial.
+- **Superadmin:** la tabla de barberías muestra cuántos barberos activos tiene cada una.

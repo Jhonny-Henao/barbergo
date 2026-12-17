@@ -1,5 +1,5 @@
 # BarberGo · Lista de pendientes
-Última actualización: 17 dic 2026 (v0.11.0). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
+Última actualización: 17 dic 2026 (v0.12.0). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
 Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del piloto.
 
 ## Construido
@@ -11,6 +11,10 @@ Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del pil
 - 🟡 Recordatorio de vencimiento (cron diario + aviso al celular)
 - 🟡 Precio distinto por barbero (migración 006)
 - 🟡 Cambio de contraseñas (superadmin a admin, admin a sus barberos, cada uno la suya)
+- 🟡 Login con la frase "Tu barbería. Tu negocio. Todo bajo control." y "Accede al panel de administración de tu barbería." (v0.12)
+- 🟡 Arranque más largo (unos 2,6 s la primera vez que se abre la app; 0,7 s en recargas de la misma sesión) con barra que se llena y la frase de la marca (v0.12)
+- 🟡 Menú del celular que se desliza al abrir y cerrar, con fondo que se desvanece; enlace tocado queda marcado al instante; barra fina bajo el encabezado mientras llega la pantalla (v0.12)
+- 🟡 Cargas del panel como esqueleto con la misma forma de la pantalla (sin saltos) y entrada suave del contenido al cambiar de vista; páginas sin menú cargan con el logo latiendo (v0.12)
 - 🟡 Pantalla de arranque animada al abrir la app instalada (logo + barra) e imágenes de arranque para 12 tamaños de iPhone, en vez de la pantalla negra (v0.11)
 - 🟡 Login en celular sin hueco negro: portada con una máquina de cortar dibujada en SVG (v0.11)
 - 🟡 Superadmin → "Por cobrar": botón "Enviar aviso" (notificación al celular del admin) junto al de WhatsApp (v0.11)

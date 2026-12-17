@@ -50,6 +50,11 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
   `equipo_servicios.precio` (null = precio general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página
   pública, al reservar y en "cliente sin cita". Se edita en Admin → Servicios. Si la 006 no está ejecutada, guardar un servicio
   falla con "No se pudieron asignar los barberos" (y se pierden las asignaciones de ese servicio: hay que volver a marcarlas).
+- v0.12.0: **sin migración nueva**. Menú (`components/Menu.js`): el panel lateral y el fondo siempre están en el DOM y se animan con `transition` (nada se desmonta de golpe);
+  `destino` guarda el enlace tocado (se marca activo al instante y enciende `.barra-nav` bajo el encabezado hasta que cambia `usePathname`, con tope de 15 s).
+  Cargas: `components/Cargando.js` → `Cargando` (esqueleto con `.esqueleto`, para `admin|barbero|super|cuenta`) y `CargandoPantalla` (logo con `.latido`, para raíz, `/b/[slug]` y `/cita/[token]`).
+  `main > *` entra con la animación `entrada` (CSS en `globals.css`; respeta `prefers-reduced-motion`). `Splash.js`: 2,6 s la primera vez por sesión (`sessionStorage`), 0,7 s después.
+  Login: textos nuevos en `login/page.js`.
 - v0.11.0: **sin migración nueva**. Sesión: `src/lib/inactividad.js` (límite 1 h, cookie `bg_actividad` httpOnly que escribe `proxy.js` cada 30 s como máximo;
   si pasó la hora, `proxy.js` hace `signOut({scope:'local'})`, borra cookies y redirige a `/login?error=…`). `login/acciones.js`: `entrar` estrena la marca, `salir` la borra,
   `salirPorInactividad` la llama `components/Inactividad.js` (en `Panel.js`; reloj de 1 h en el navegador y aviso a `/api/actividad` cada 5 min de uso).

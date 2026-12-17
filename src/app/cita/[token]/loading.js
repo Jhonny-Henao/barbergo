@@ -1,1 +1,1 @@
-export { Cargando as default } from '@/components/Cargando';
+export { CargandoPantalla as default } from '@/components/Cargando';

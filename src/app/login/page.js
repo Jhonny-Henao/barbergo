@@ -21,7 +21,8 @@ export default async function Login({ searchParams }) {
         <Marca />
         <div>
           <div className="franja mb-8 h-3 w-40 rounded-full" />
-          <p className="max-w-md text-4xl font-bold leading-tight">Menos chats. Más sillas ocupadas.</p>
+          <p className="titular max-w-md text-6xl leading-[1.02]">Tu barbería.<br /><span className="text-[#ea8a2e]">Tu negocio.</span><br />Todo bajo control.</p>
+          <p className="mt-5 max-w-md text-zinc-400">Administra citas, clientes, barberos y finanzas desde una sola plataforma.</p>
           <ul className="mt-8 space-y-4 text-zinc-300">
             <li className="flex gap-3"><CalendarCheck className="text-[#ea8a2e]" />Reservas sin turnos cruzados</li>
             <li className="flex gap-3"><Wallet className="text-[#ea8a2e]" />Cuentas claras con cada barbero</li>
@@ -36,16 +37,16 @@ export default async function Login({ searchParams }) {
           <BotonTema />
         </div>
         {/* Solo en celular: portada con la máquina, para que la pantalla no quede vacía. */}
-        <section className="relative mt-4 flex min-h-[13.5rem] items-center overflow-hidden rounded-2xl bg-[#1d1d1f] p-5 text-white lg:hidden" aria-label="BarberGo">
+        <section className="relative mt-4 flex min-h-[15rem] items-center overflow-hidden rounded-2xl bg-[#1d1d1f] p-5 text-white lg:hidden" aria-label="BarberGo">
           <div className="franja absolute inset-x-0 top-0 h-1.5" />
-          <div className="relative z-10 w-[56%]">
-            <p className="titular text-[2rem] leading-[1.05]">Menos chats.<br /><span className="text-[#ea8a2e]">Más sillas ocupadas.</span></p>
-            <p className="mt-2 text-sm text-zinc-400">Agenda, cuentas y clientes en un solo lugar.</p>
+          <div className="relative z-10 w-[58%]">
+            <p className="titular text-[1.7rem] leading-[1.08]">Tu barbería.<br /><span className="text-[#ea8a2e]">Tu negocio.</span><br />Todo bajo control.</p>
+            <p className="mt-2 text-[13px] leading-snug text-zinc-400">Administra citas, clientes, barberos y finanzas desde una sola plataforma.</p>
           </div>
           <Maquina className="absolute inset-y-0 right-0 h-full w-auto" />
         </section>
         <form action={entrar} className="mx-auto mt-6 w-full max-w-sm space-y-4 lg:m-auto">
-          <div><h1 className="text-3xl font-bold tracking-tight">Ingresar</h1><p className="mt-1 text-sm text-suave">Usa el correo que te dio tu barbería.</p></div>
+          <div><h1 className="text-3xl font-bold tracking-tight">Ingresar</h1><p className="mt-1 text-sm text-suave">Accede al panel de administración de tu barbería.</p></div>
           <Aviso error={error} />
           <Campo etiqueta="Correo" name="correo" type="email" autoComplete="email" placeholder="tucorreo@ejemplo.com" />
           <CampoClave etiqueta="Contraseña" name="clave" autoComplete="current-password" />

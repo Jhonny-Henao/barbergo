@@ -127,20 +127,21 @@ export async function editarSuscripcion(formData) {
 export async function enviarRecordatorio(formData) {
   await exigirSuperadmin();
   const id = idDe(formData);
-  if (!pushListo()) volver(ruta(id), 'error', 'Faltan las llaves de avisos (VAPID) en el servidor');
+  const destino = formData.get('origen') === 'lista' ? '/super' : ruta(id);   // desde "Por cobrar" vuelve a la lista
+  if (!pushListo()) volver(destino, 'error', 'Faltan las llaves de avisos (VAPID) en el servidor');
   const db = clienteAdmin();
   const [{ data: s }, { data: admins }] = await Promise.all([
     db.from('suscripciones').select('vence_el').eq('barberia_id', id).maybeSingle(),
     db.from('equipo').select('usuario_id').eq('barberia_id', id).eq('rol', 'admin').eq('activo', true),
   ]);
-  if (!s) volver(ruta(id), 'error', 'La barbería no tiene suscripción');
+  if (!s) volver(destino, 'error', 'La barbería no tiene suscripción');
   const dias = diasParaVencer(s, fechaBogota());
   const aviso = dias < 0
     ? { titulo: 'Tu suscripción está vencida', cuerpo: 'Renueva tu suscripción de BarberGo para seguir usando el panel.', url: '/admin' }
     : avisoVencimiento(dias, s.vence_el);
   const enviados = (await Promise.all((admins ?? []).map((a) => enviarAviso(a.usuario_id, aviso)))).reduce((t, n) => t + n, 0);
-  if (!enviados) volver(ruta(id), 'error', 'El admin no tiene avisos activados en ningún celular. Escríbele por WhatsApp');
-  volver(ruta(id), 'ok', `Aviso enviado a ${enviados} dispositivo${enviados === 1 ? '' : 's'}`);
+  if (!enviados) volver(destino, 'error', 'El admin no tiene avisos activados en ningún celular. Escríbele por WhatsApp');
+  volver(destino, 'ok', `Aviso enviado a ${enviados} dispositivo${enviados === 1 ? '' : 's'}`);
 }
 
 export async function eliminarBarberia(formData) {

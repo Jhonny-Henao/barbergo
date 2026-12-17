@@ -63,6 +63,7 @@ tests                     pruebas de lógica y de base de datos
 | "Por cobrar" con mensaje de WhatsApp ya escrito | 🟡 |
 | El cliente cambia o cancela su cita hasta que empieza | 🟡 regla probada |
 | Precio distinto por barbero en un mismo servicio (migración 006) | 🟡 probado en la base |
+| Pantalla de arranque animada, login con ilustración, botón "Enviar aviso" en Por cobrar, cierre de sesión tras 1 hora sin actividad | 🟡 probado en navegador y con peticiones reales al servidor |
 | Citas por día / por barbero / todas con filtros automáticos; editar y eliminar barberos; barberos por barbería en el superadmin; suspensión reforzada en la base (migración 008) | 🟡 probado en la base y con datos de ejemplo |
 | Login con logo; citas del admin con filtros y paginación; índices (migración 007); fotos comprimidas; consultas más livianas | 🟡 probado en la base y con datos de ejemplo |
 

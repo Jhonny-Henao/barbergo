@@ -1,5 +1,6 @@
 import { sesion } from '@/lib/sesion';
 import { Marco } from './Menu';
+import { Inactividad } from './Inactividad';
 
 const e = (href, texto, icono) => ({ href, texto, icono });
 
@@ -23,5 +24,10 @@ export async function Panel({ children }) {
     grupos = [{ titulo: 'Principal', enlaces: [e('/barbero', 'Mi agenda', 'agenda')] }];
   }
   grupos.push({ titulo: 'Ajustes', enlaces: [e('/cuenta', 'Mi cuenta', 'cuenta')] });
-  return <Marco grupos={grupos} negocio={negocio} usuario={perfil?.nombre ?? 'Usuario'} rol={rol}>{children}</Marco>;
+  return (
+    <>
+      <Inactividad />
+      <Marco grupos={grupos} negocio={negocio} usuario={perfil?.nombre ?? 'Usuario'} rol={rol}>{children}</Marco>
+    </>
+  );
 }

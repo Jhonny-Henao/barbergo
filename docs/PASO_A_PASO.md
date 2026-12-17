@@ -166,3 +166,10 @@ Qué cambia en pantalla:
 - **Citas:** pestañas Por día, Por barbero y Todas las citas. En las dos primeras, al elegir la fecha o el barbero se filtra solo.
 - **Barberos:** cada uno tiene "Editar datos" (nombre, celular, correo) y "Eliminar". Solo se elimina a quien nunca tuvo citas, pagos ni adelantos; los demás se desactivan y conservan su historial.
 - **Superadmin:** la tabla de barberías muestra cuántos barberos activos tiene cada una.
+
+## Q. Arranque de la app, sesión de 1 hora y aviso a barberías por cobrar (v0.11)
+No hay migración nueva: solo sube el código.
+
+- **Pantalla de arranque en el iPhone:** el iPhone guarda la imagen de arranque cuando se agrega la app al inicio. Para verla, **borra el ícono de BarberGo del inicio**, abre la página en Safari y vuelve a hacer Compartir → Agregar a inicio. Después, al abrir la app se ve el logo con la barra y no la pantalla negra. Si aun así tarda en cargar, mira la región de Vercel y de Supabase (deben estar cerca).
+- **Sesiones:** cualquier persona que pase 1 hora sin usar la app vuelve al ingreso, con el aviso "Cerramos tu sesión por inactividad". Solo se cierra ese dispositivo. Los avisos al celular no cuentan como actividad.
+- **Por cobrar:** en la lista del superadmin, cada barbería tiene **Enviar aviso** (llega al celular del admin si activó los avisos) y **Cobrar por WhatsApp**.

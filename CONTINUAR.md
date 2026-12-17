@@ -50,6 +50,12 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
   `equipo_servicios.precio` (null = precio general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página
   pública, al reservar y en "cliente sin cita". Se edita en Admin → Servicios. Si la 006 no está ejecutada, guardar un servicio
   falla con "No se pudieron asignar los barberos" (y se pierden las asignaciones de ese servicio: hay que volver a marcarlas).
+- v0.11.0: **sin migración nueva**. Sesión: `src/lib/inactividad.js` (límite 1 h, cookie `bg_actividad` httpOnly que escribe `proxy.js` cada 30 s como máximo;
+  si pasó la hora, `proxy.js` hace `signOut({scope:'local'})`, borra cookies y redirige a `/login?error=…`). `login/acciones.js`: `entrar` estrena la marca, `salir` la borra,
+  `salirPorInactividad` la llama `components/Inactividad.js` (en `Panel.js`; reloj de 1 h en el navegador y aviso a `/api/actividad` cada 5 min de uso).
+  Arranque: `#splash` en `app/layout.js` (CSS al final de `globals.css`, solo con `display-mode: standalone`) + `components/Splash.js`; imágenes de iPhone en
+  `public/arranque` (`scripts/crear-arranque.js`, lista de pantallas en `src/lib/arranque.js`). Login móvil: `components/Ilustracion.js` (`Maquina`).
+  `enviarRecordatorio` acepta `origen=lista` para volver a `/super`. El proxy no puede distinguir las precargas de enlaces (Next oculta esos encabezados): cuentan como actividad.
 - v0.10.0: **migración `008_suspension_y_barberos.sql` (Jhonny la ejecuta en el SQL Editor; repetible)**.
   `barberia_operativa(b)` (vence_el + días de gracia, hora de Colombia; el superadmin siempre pasa) + políticas RESTRICTIVAS de insert/update/delete
   en las tablas de la barbería + `marcar_cita`, `liquidar` y `anular_liquidacion` la revisan. Lectura no se bloquea. `exigirBarbero({ escribir: true })`

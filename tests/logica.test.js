@@ -205,3 +205,37 @@ test('contarBarberos cuenta barberos y admins que atienden, separando activos', 
   assert.equal(c.get('c'), undefined);
   assert.equal(cuentaComoBarbero({ rol: 'admin', atiende_clientes: false }), false);
 });
+
+import { sesionExpirada, debeRefrescar, esCookieDeSesion, LIMITE_MS } from '../src/lib/inactividad.js';
+import { imagenesArranque, PANTALLAS } from '../src/lib/arranque.js';
+
+test('sesión: expira solo pasada 1 hora sin actividad', () => {
+  const ahora = 1_800_000_000_000;
+  assert.equal(LIMITE_MS, 3_600_000);
+  assert.equal(sesionExpirada(ahora - 59 * 60_000, ahora), false);
+  assert.equal(sesionExpirada(ahora - 3_600_000, ahora), false);          // justo 1 hora: todavía vale
+  assert.equal(sesionExpirada(ahora - 3_600_001, ahora), true);
+  assert.equal(sesionExpirada(undefined, ahora), false);                  // sin marca (sesión anterior a este cambio): se estrena una
+  assert.equal(sesionExpirada('basura', ahora), false);
+  assert.equal(sesionExpirada(String(ahora - 2 * 3_600_000), ahora), true); // las cookies llegan como texto
+});
+
+test('sesión: la marca se refresca cada 30 segundos, no en cada petición', () => {
+  const ahora = 1_800_000_000_000;
+  assert.equal(debeRefrescar(undefined, ahora), true);
+  assert.equal(debeRefrescar(ahora - 10_000, ahora), false);
+  assert.equal(debeRefrescar(ahora - 31_000, ahora), true);
+});
+
+test('sesión: reconoce las cookies de acceso de Supabase', () => {
+  assert.equal(esCookieDeSesion('sb-abcdef-auth-token'), true);
+  assert.equal(esCookieDeSesion('sb-abcdef-auth-token.0'), true);
+  assert.equal(esCookieDeSesion('sb-abcdef-auth-token-code-verifier'), false);
+  assert.equal(esCookieDeSesion('bg_actividad'), false);
+});
+
+test('arranque del iPhone: una imagen por pantalla, sin repetir', () => {
+  assert.equal(imagenesArranque.length, PANTALLAS.length);
+  assert.equal(new Set(imagenesArranque.map((i) => i.url)).size, PANTALLAS.length);
+  assert.ok(imagenesArranque.every((i) => /^\/arranque\/iphone-\d+x\d+\.png$/.test(i.url) && i.media.includes('portrait')));
+});

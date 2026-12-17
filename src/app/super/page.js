@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Store, Users, Banknote, TriangleAlert, Ban, Plus, MessageCircle, Receipt } from 'lucide-react';
+import { BellRing, Store, Users, Banknote, TriangleAlert, Ban, Plus, MessageCircle, Receipt } from 'lucide-react';
 import { exigirSuperadmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo, Dato, Seccion, Estado, Barras, Vacio } from '@/components/ui';
 import { Enviar, CampoClave } from '@/components/cliente';
@@ -7,7 +7,7 @@ import { estadoSuscripcion, diasParaVencer, pesos, contarBarberos } from '@/lib/
 import { todasLasFilas } from '@/lib/consultas';
 import { mensajeCobro, enlaceWhatsApp } from '@/lib/vencimiento';
 import { fechaBogota, sumarDias, ultimosMeses } from '@/lib/tiempo';
-import { crearBarberia, registrarPago, restablecerClaveAdmin } from './acciones';
+import { crearBarberia, registrarPago, restablecerClaveAdmin, enviarRecordatorio } from './acciones';
 
 export default async function Super({ searchParams }) {
   const { db } = await exigirSuperadmin();
@@ -53,7 +53,16 @@ export default async function Super({ searchParams }) {
                 <td><Link className="font-semibold underline" href={`/super/${b.id}`}>{b.nombre}</Link></td>
                 <td><Estado valor={b.estado} /></td>
                 <td className="whitespace-nowrap">{b.s.vence_el} ({b.dias === 0 ? 'hoy' : b.dias > 0 ? `en ${b.dias} d` : `hace ${-b.dias} d`})</td>
-                <td><a className="btn-2" target="_blank" rel="noreferrer" href={enlaceWhatsApp(b.whatsapp, mensajeCobro(b.nombre, b.dias, b.s.vence_el, process.env.NEXT_PUBLIC_DATOS_PAGO))}><MessageCircle size={16} />Cobrar por WhatsApp</a></td>
+                <td>
+                  <div className="flex flex-wrap gap-2">
+                    <form action={enviarRecordatorio}>
+                      <input type="hidden" name="id" value={b.id} />
+                      <input type="hidden" name="origen" value="lista" />
+                      <Enviar className="btn-2"><BellRing size={16} />Enviar aviso</Enviar>
+                    </form>
+                    <a className="btn-2" target="_blank" rel="noreferrer" href={enlaceWhatsApp(b.whatsapp, mensajeCobro(b.nombre, b.dias, b.s.vence_el, process.env.NEXT_PUBLIC_DATOS_PAGO))}><MessageCircle size={16} />Cobrar por WhatsApp</a>
+                  </div>
+                </td>
               </tr>
             ))}</tbody>
           </table>

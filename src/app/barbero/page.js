@@ -1,6 +1,6 @@
 import Form from 'next/form';
 import { exigirBarbero } from '@/lib/sesion';
-import { Banknote, TrendingUp } from 'lucide-react';
+import { Banknote, TrendingUp, Wallet } from 'lucide-react';
 import { Titulo, Aviso, Campo, Dato, Seccion, Estado, Vacio } from '@/components/ui';
 import { Enviar } from '@/components/cliente';
 import { ListaCitas } from '@/components/ListaCitas';
@@ -22,7 +22,9 @@ export default async function Barbero({ searchParams }) {
       .gte('inicio', aInstante(`${hoy.slice(0, 7)}-01`, '00:00').toISOString()),
     db.from('servicios').select('id, nombre').eq('barberia_id', barberiaId).eq('activo', true),
   ]);
-  const total = (l) => l.reduce((t, c) => t + ganancia(c), 0);
+  const total = (l) => l.reduce((t, c) => t + ganancia(c), 0);          // lo que gana el barbero: su comisión + propinas
+  const cobrado = (l) => l.reduce((t, c) => t + c.precio, 0);           // el valor completo de los servicios
+  const deHoy = (mes ?? []).filter((c) => fechaBogota(new Date(c.inicio)) === hoy);
 
   const { data: pagos } = await db.from('liquidaciones').select('id, desde, hasta, total, pagada_en')
     .eq('equipo_id', miembro.id).order('hasta', { ascending: false }).limit(6);
@@ -33,8 +35,10 @@ export default async function Barbero({ searchParams }) {
       <Aviso error={error} ok={ok} />
       <Avisos clave={pushListo() ? process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY : null} />
       <div className="mb-4 grid grid-cols-2 gap-4">
-        <Dato titulo="Ganado hoy" valor={pesos(total((mes ?? []).filter((c) => fechaBogota(new Date(c.inicio)) === hoy)))} nota="comisión y propinas" icono={Banknote} />
-        <Dato titulo="Ganado este mes" valor={pesos(total(mes ?? []))} nota={`${mes?.length ?? 0} servicios`} icono={TrendingUp} />
+        <Dato titulo="Cobrado hoy" valor={pesos(cobrado(deHoy))} nota={`${deHoy.length} ${deHoy.length === 1 ? 'servicio' : 'servicios'}, valor completo`} icono={Wallet} />
+        <Dato titulo="Mi ganancia hoy" valor={pesos(total(deHoy))} nota="tu comisión y propinas" icono={Banknote} />
+        <Dato titulo="Cobrado este mes" valor={pesos(cobrado(mes ?? []))} nota={`${mes?.length ?? 0} servicios`} icono={Wallet} />
+        <Dato titulo="Mi ganancia del mes" valor={pesos(total(mes ?? []))} nota="tu comisión y propinas" icono={TrendingUp} />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

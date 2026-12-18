@@ -1,15 +1,16 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import {
-  COOKIE_ACTIVIDAD, MENSAJE_INACTIVIDAD, debeRefrescar, esCookieDeSesion, opcionesMarca, sesionExpirada,
+  COOKIE_ACTIVIDAD, MENSAJE_INACTIVIDAD, debeRefrescar, esCookieDeSesion, limiteInactividadMs, opcionesMarca, sesionExpirada,
 } from '@/lib/inactividad';
 
 const PRODUCCION = process.env.NODE_ENV === 'production';
 
-// Refresca la sesión en las rutas privadas y la cierra tras 1 hora sin actividad.
+// Refresca la sesión en las rutas privadas. Solo la cierra por inactividad si se configuró INACTIVIDAD_HORAS (por defecto, nunca).
 // Los permisos se siguen validando en cada página y acción.
 export async function proxy(request) {
   const ahora = Date.now();
+  const limite = limiteInactividadMs(process.env.INACTIVIDAD_HORAS);
   const hayAcceso = request.cookies.getAll().some((c) => esCookieDeSesion(c.name));
   const ultima = request.cookies.get(COOKIE_ACTIVIDAD)?.value;
 
@@ -32,7 +33,7 @@ export async function proxy(request) {
     return respuesta;
   }
 
-  if (sesionExpirada(ultima, ahora)) {
+  if (sesionExpirada(ultima, ahora, limite)) {
     // Cierra solo ESTE dispositivo (scope local) y manda al ingreso con el motivo.
     await supabase.auth.signOut({ scope: 'local' });
     const destino = request.nextUrl.clone();
@@ -46,8 +47,9 @@ export async function proxy(request) {
 
   await supabase.auth.getClaims();
   // Una página abierta y quieta no hace peticiones sola, así que cada petición cuenta como actividad.
-  if (debeRefrescar(ultima, ahora)) respuesta.cookies.set(COOKIE_ACTIVIDAD, String(ahora), opcionesMarca(PRODUCCION));
+  if (!limite) { if (ultima) respuesta.cookies.delete(COOKIE_ACTIVIDAD); }       // apagado: sin marca
+  else if (debeRefrescar(ultima, ahora)) respuesta.cookies.set(COOKIE_ACTIVIDAD, String(ahora), opcionesMarca(PRODUCCION));
   return respuesta;
 }
 
-export const config = { matcher: ['/panel', '/cuenta/:path*', '/super/:path*', '/admin/:path*', '/barbero/:path*', '/api/actividad'] };
+export const config = { matcher: ['/panel', '/cuenta/:path*', '/super/:path*', '/admin/:path*', '/barbero/:path*', '/api/actividad', '/api/avisos'] };

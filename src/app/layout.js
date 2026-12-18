@@ -17,7 +17,7 @@ export default function Layout({ children }) {
       <body>
         <div id="splash" aria-hidden="true">
           <div className="splash-marca"><img src="/icono-192.png" alt="" /><span className="titular">BarberGo</span></div>
-          <div className="splash-barra" />
+          <div className="splash-barra"><i /></div>
           <p className="splash-frase">Tu barbería. Tu negocio. Todo bajo control.</p>
         </div>
         <Splash />

@@ -179,3 +179,10 @@ No hay migración nueva: solo sube el código.
 - **Arranque:** al abrir la app dura unos 2 o 3 segundos, con barra que se llena. Las recargas siguientes en la misma sesión son más cortas. Si quieres otra duración, cambia `PRIMERA_VEZ_MS` en `src/components/Splash.js`.
 - **Menú del celular:** se desliza al abrir y al cerrar, y el enlace que tocas queda marcado enseguida.
 - **Cargas:** al cambiar de vista aparece un esqueleto con la forma de la pantalla y luego el contenido entra suave.
+
+## S. Ajustes v0.13 (sesión, avisos, citas)
+- **Sesión:** ya no se cierra por inactividad. Si algún día la quieres, en Vercel → Settings → Environment Variables agrega `INACTIVIDAD_HORAS` (ej. `12`) y haz un push; vacío o `0` la deja apagada.
+- **Avisos:** el permiso se da una sola vez por celular (en iPhone, desde el ícono instalado, iOS 16.4+). Después la app se vuelve a registrar sola en cada entrada. Si el celular cambia el registro, también se corrige solo.
+- **Cobrado y ganancia:** "Cobrado" es el precio completo del corte; "Mi ganancia" es la comisión del barbero más propinas. Si el barbero se queda con todo, pon su comisión en 100 en Admin → Barberos.
+- **Citas:** el día sale con un color por día; canceladas y "no asistió" en rojo.
+

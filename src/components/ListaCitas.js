@@ -1,4 +1,4 @@
-import { hora, diaCorto, fechaBogota } from '@/lib/tiempo';
+import { hora, diaCorto, diaSemana, fechaBogota } from '@/lib/tiempo';
 import { pesos } from '@/lib/reglas';
 import { marcarCita } from '@/app/barbero/acciones';
 import { Estado, Vacio } from './ui';
@@ -19,17 +19,20 @@ function FormCobro({ c, ruta, botones, className }) {
   );
 }
 
-export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, fecha, conFecha = false, vacio = 'No hay citas este día.' }) {
+export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, fecha, vacio = 'No hay citas este día.' }) {
   if (!citas?.length) return <Vacio>{vacio}</Vacio>;
   const hayAuto = citas.some((c) => c.cobro_auto && !c.liquidacion_id);
   return (<>
     {hayAuto && <p className="mb-3 text-sm text-suave">Las citas que ya terminaron se cobran solas en efectivo. Si alguien no llegó o pagó con otro medio, corrígelo en la cita.</p>}
-    {citas.map((c) => (
-    <div key={c.id} className="card mb-3">
+    {citas.map((c) => {
+    const malo = ['cancelada', 'no_asistio'].includes(c.estado);     // en rojo
+    const dia = fechaBogota(new Date(c.inicio));
+    return (
+    <div key={c.id} className={`card mb-3 ${malo ? '!border-mal/50 bg-mal/5' : ''}`}>
       {/* Celular: hora y estado arriba; cliente y precio abajo. Pantalla ancha: todo en una fila. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[6rem_minmax(0,1fr)_auto_auto]">
-        <p className="order-1 whitespace-nowrap text-lg font-bold text-acento">{hora(c.inicio)}
-          {conFecha && <span className="block text-xs font-medium text-suave">{diaCorto(fechaBogota(new Date(c.inicio)))}</span>}</p>
+        <p className={`order-1 whitespace-nowrap text-lg font-bold ${malo ? 'text-mal' : 'text-acento'}`}>{hora(c.inicio)}
+          <span className={`dia w-fit ${malo ? 'dia-mal' : `dia-${diaSemana(dia)}`}`}>{diaCorto(dia)}</span></p>
         <div className="order-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:order-4">
           <Estado valor={c.estado} />
           {c.pago && <span className="text-xs text-suave">{c.pago}{c.cobro_auto && ' · auto'}</span>}
@@ -38,7 +41,7 @@ export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, f
           <p className="font-semibold">{c.clientes?.nombre}</p>
           <p className="text-sm text-suave">{c.servicios?.nombre}{conBarbero && ` con ${c.equipo?.nombre_publico}`}, {c.clientes?.telefono ?? 'sin celular'}</p>
         </div>
-        <p className="order-4 col-span-2 font-semibold tabular-nums sm:order-3 sm:col-span-1">{pesos(c.precio)}</p>
+        <p className={`order-4 col-span-2 font-semibold tabular-nums sm:order-3 sm:col-span-1 ${malo ? 'text-mal line-through' : ''}`}>{pesos(c.precio)}</p>
       </div>
       {['confirmada', 'en_curso'].includes(c.estado) && (
         <FormCobro c={c} ruta={ruta} className="mt-4 flex flex-wrap gap-2 border-t border-borde pt-4"
@@ -67,6 +70,7 @@ export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, f
         </details>
       )}
     </div>
-    ))}
+    );
+    })}
   </>);
 }

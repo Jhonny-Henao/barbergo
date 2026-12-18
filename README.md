@@ -64,7 +64,7 @@ tests                     pruebas de lógica y de base de datos
 | El cliente cambia o cancela su cita hasta que empieza | 🟡 regla probada |
 | Precio distinto por barbero en un mismo servicio (migración 006) | 🟡 probado en la base |
 | Login con nueva frase, arranque de 2,6 s, menú del celular con transición suave, cargas con esqueleto y barra de progreso | 🟡 probado en navegador |
-| Pantalla de arranque animada, login con ilustración, botón "Enviar aviso" en Por cobrar, cierre de sesión tras 1 hora sin actividad | 🟡 probado en navegador y con peticiones reales al servidor |
+| Pantalla de arranque de 3 s, login con ilustración, botón "Enviar aviso" en Por cobrar, cierre de sesión por inactividad opcional (`INACTIVIDAD_HORAS`, apagado por defecto), avisos que se re-registran solos, día coloreado en citas, cobrado vs ganancia | 🟡 probado en navegador y con peticiones reales al servidor |
 | Citas por día / por barbero / todas con filtros automáticos; editar y eliminar barberos; barberos por barbería en el superadmin; suspensión reforzada en la base (migración 008) | 🟡 probado en la base y con datos de ejemplo |
 | Login con logo; citas del admin con filtros y paginación; índices (migración 007); fotos comprimidas; consultas más livianas | 🟡 probado en la base y con datos de ejemplo |
 

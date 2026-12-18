@@ -53,7 +53,7 @@ export function Barras({ datos, formato }) {
 
 const TONOS = { ok: 'bg-ok/15 text-ok', alerta: 'bg-alerta/15 text-alerta', mal: 'bg-mal/15 text-mal', neutro: 'bg-panel-2 text-suave' };
 const ESTADOS = { activa: 'ok', completada: 'ok', pagada: 'ok', confirmada: 'alerta', por_vencer: 'alerta', en_gracia: 'alerta', pendiente: 'alerta',
-  suspendida: 'mal', no_asistio: 'mal', desactivada: 'mal', cancelada: 'neutro' };
+  suspendida: 'mal', no_asistio: 'mal', desactivada: 'mal', cancelada: 'mal' };
 export function Estado({ valor }) {
   return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONOS[ESTADOS[valor] ?? 'neutro']}`}>{valor.replace('_', ' ')}</span>;
 }

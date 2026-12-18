@@ -1,12 +1,16 @@
 import { sesion } from '@/lib/sesion';
 import { Marco } from './Menu';
 import { Inactividad } from './Inactividad';
+import { AvisosAuto } from './AvisosAuto';
+import { limiteInactividadMs } from '@/lib/inactividad';
+import { pushListo } from '@/lib/push';
 
 const e = (href, texto, icono) => ({ href, texto, icono });
 
 /** Marco común de las páginas privadas. El menú depende del rol (los permisos se validan en cada página). */
 export async function Panel({ children }) {
   const { perfil, miembro } = await sesion();
+  const limite = limiteInactividadMs(process.env.INACTIVIDAD_HORAS);
   let grupos;
   let negocio = miembro?.barberias.nombre ?? 'BarberGo';
   let rol = 'Barbero';
@@ -26,7 +30,8 @@ export async function Panel({ children }) {
   grupos.push({ titulo: 'Ajustes', enlaces: [e('/cuenta', 'Mi cuenta', 'cuenta')] });
   return (
     <>
-      <Inactividad />
+      {limite > 0 && <Inactividad limiteMs={limite} />}
+      <AvisosAuto clave={pushListo() ? process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY : null} />
       <Marco grupos={grupos} negocio={negocio} usuario={perfil?.nombre ?? 'Usuario'} rol={rol}>{children}</Marco>
     </>
   );

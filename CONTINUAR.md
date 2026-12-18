@@ -50,6 +50,10 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
   `equipo_servicios.precio` (null = precio general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página
   pública, al reservar y en "cliente sin cita". Se edita en Admin → Servicios. Si la 006 no está ejecutada, guardar un servicio
   falla con "No se pudieron asignar los barberos" (y se pierden las asignaciones de ese servicio: hay que volver a marcarlas).
+- v0.13.0: **sin migración nueva**. Cierre por inactividad **opcional**: `src/lib/inactividad.js` (`limiteInactividadMs(horas)`; vacío o 0 = nunca) con la variable `INACTIVIDAD_HORAS`; apagado por defecto para no perder avisos push.
+  Avisos: `lib/avisos-cliente.js` (`sincronizarDispositivo`), `components/AvisosAuto.js` (corre en `Panel.js` y re-guarda el dispositivo si el permiso ya está dado), `POST /api/avisos` y `pushsubscriptionchange` en `public/sw.js`.
+  Arranque: la barra (`#splash .splash-barra i`) dura 3 s (`globals.css`) y `components/Splash.js` quita el splash al terminar la animación. Citas: `.dia`/`.dia-0..6`/`.dia-mal` en `globals.css`, `ListaCitas.js`; `cancelada` ahora es 'mal' en `ui.js`.
+  `barbero/page.js`: "Cobrado" = suma de `precio`; "Mi ganancia" = `ganancia(c)` (comisión + propina). Pendiente de decidir: modelo de comisión.
 - v0.12.0: **sin migración nueva**. Menú (`components/Menu.js`): el panel lateral y el fondo siempre están en el DOM y se animan con `transition` (nada se desmonta de golpe);
   `destino` guarda el enlace tocado (se marca activo al instante y enciende `.barra-nav` bajo el encabezado hasta que cambia `usePathname`, con tope de 15 s).
   Cargas: `components/Cargando.js` → `Cargando` (esqueleto con `.esqueleto`, para `admin|barbero|super|cuenta`) y `CargandoPantalla` (logo con `.latido`, para raíz, `/b/[slug]` y `/cita/[token]`).

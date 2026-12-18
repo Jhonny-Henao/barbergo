@@ -3,9 +3,7 @@ import { useEffect, useState } from 'react';
 import { Bell, BellRing } from 'lucide-react';
 import { guardarDispositivo, probarAviso } from '@/app/avisos';
 import { Girando } from './cliente';
-
-// La llave pública viene en base64 para URL; el navegador la pide en bytes.
-const aBytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+import { avisosSoportados, sincronizarDispositivo } from '@/lib/avisos-cliente';
 
 /** Activa en ESTE dispositivo los avisos de reservas. */
 export function Avisos({ clave }) {
@@ -16,13 +14,10 @@ export function Avisos({ clave }) {
   useEffect(() => {
     (async () => {
       if (!clave) return setEstado('sin_llaves');
-      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return setEstado('no_soporta');
+      if (!avisosSoportados()) return setEstado('no_soporta');
       if (Notification.permission === 'denied') return setEstado('bloqueado');
-      try {
-        const registro = await navigator.serviceWorker.register('/sw.js');
-        const actual = await registro.pushManager.getSubscription();
-        setEstado(actual && await guardarDispositivo(actual.toJSON()) ? 'activo' : 'apagado');
-      } catch { setEstado('apagado'); }
+      // Con el permiso ya dado, queda activo solo (aunque la suscripción se haya perdido); si no, muestra el botón.
+      try { setEstado(await sincronizarDispositivo(clave, guardarDispositivo) ? 'activo' : 'apagado'); } catch { setEstado('apagado'); }
     })();
   }, [clave]);
 
@@ -30,10 +25,7 @@ export function Avisos({ clave }) {
     setOcupado(true); setMensaje('');
     try {
       if (await Notification.requestPermission() !== 'granted') return setEstado('bloqueado');
-      await navigator.serviceWorker.register('/sw.js');
-      const registro = await navigator.serviceWorker.ready;
-      const nueva = await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aBytes(clave) });
-      if (!await guardarDispositivo(nueva.toJSON())) throw new Error();
+      if (!await sincronizarDispositivo(clave, guardarDispositivo)) throw new Error();
       setEstado('activo');
     } catch { setMensaje('No se pudieron activar. Intenta de nuevo.'); }
     finally { setOcupado(false); }

@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { clienteUsuario } from '@/lib/supabase/server';
-import { COOKIE_ACTIVIDAD, MENSAJE_INACTIVIDAD, opcionesMarca } from '@/lib/inactividad';
+import { COOKIE_ACTIVIDAD, MENSAJE_INACTIVIDAD, limiteInactividadMs, opcionesMarca } from '@/lib/inactividad';
 
 export async function entrar(formData) {
   const db = await clienteUsuario();
@@ -10,8 +10,8 @@ export async function entrar(formData) {
     email: String(formData.get('correo')), password: String(formData.get('clave')),
   });
   if (error) redirect('/login?error=Correo o contraseña incorrectos');
-  // La hora de ingreso cuenta como primera actividad.
-  (await cookies()).set(COOKIE_ACTIVIDAD, String(Date.now()), opcionesMarca(process.env.NODE_ENV === 'production'));
+  // Solo si el cierre por inactividad está encendido: la hora de ingreso cuenta como primera actividad.
+  if (limiteInactividadMs(process.env.INACTIVIDAD_HORAS)) (await cookies()).set(COOKIE_ACTIVIDAD, String(Date.now()), opcionesMarca(process.env.NODE_ENV === 'production'));
   redirect('/panel');
 }
 

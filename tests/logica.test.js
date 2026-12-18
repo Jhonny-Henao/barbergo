@@ -206,18 +206,23 @@ test('contarBarberos cuenta barberos y admins que atienden, separando activos', 
   assert.equal(cuentaComoBarbero({ rol: 'admin', atiende_clientes: false }), false);
 });
 
-import { sesionExpirada, debeRefrescar, esCookieDeSesion, LIMITE_MS } from '../src/lib/inactividad.js';
+import { sesionExpirada, debeRefrescar, esCookieDeSesion, limiteInactividadMs } from '../src/lib/inactividad.js';
 import { imagenesArranque, PANTALLAS } from '../src/lib/arranque.js';
 
 test('sesión: expira solo pasada 1 hora sin actividad', () => {
   const ahora = 1_800_000_000_000;
-  assert.equal(LIMITE_MS, 3_600_000);
-  assert.equal(sesionExpirada(ahora - 59 * 60_000, ahora), false);
-  assert.equal(sesionExpirada(ahora - 3_600_000, ahora), false);          // justo 1 hora: todavía vale
-  assert.equal(sesionExpirada(ahora - 3_600_001, ahora), true);
-  assert.equal(sesionExpirada(undefined, ahora), false);                  // sin marca (sesión anterior a este cambio): se estrena una
-  assert.equal(sesionExpirada('basura', ahora), false);
-  assert.equal(sesionExpirada(String(ahora - 2 * 3_600_000), ahora), true); // las cookies llegan como texto
+  const LIM = limiteInactividadMs(1);
+  assert.equal(LIM, 3_600_000);
+  assert.equal(limiteInactividadMs(''), 0);                               // sin configurar: nunca cierra
+  assert.equal(limiteInactividadMs(undefined), 0);
+  assert.equal(limiteInactividadMs('12'), 43_200_000);
+  assert.equal(sesionExpirada(ahora - 99 * 3_600_000, ahora, 0), false);  // límite 0 = apagado
+  assert.equal(sesionExpirada(ahora - 59 * 60_000, ahora, LIM), false);
+  assert.equal(sesionExpirada(ahora - 3_600_000, ahora, LIM), false);          // justo 1 hora: todavía vale
+  assert.equal(sesionExpirada(ahora - 3_600_001, ahora, LIM), true);
+  assert.equal(sesionExpirada(undefined, ahora, LIM), false);                  // sin marca (sesión anterior a este cambio): se estrena una
+  assert.equal(sesionExpirada('basura', ahora, LIM), false);
+  assert.equal(sesionExpirada(String(ahora - 2 * 3_600_000), ahora, LIM), true); // las cookies llegan como texto
 });
 
 test('sesión: la marca se refresca cada 30 segundos, no en cada petición', () => {

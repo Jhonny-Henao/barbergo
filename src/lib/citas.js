@@ -59,6 +59,8 @@ export function urlCitas(filtros, cambios = {}) {
     if (f.pagina > 1) q.set('pagina', f.pagina);
   } else {
     q.set('fecha', f.fecha);                       // por día: todo el equipo, sin filtro de barbero
+    if (f.por !== POR_PAGINA[0]) q.set('por', f.por);
+    if (f.pagina > 1) q.set('pagina', f.pagina);
   }
   const texto = q.toString();
   return `/admin/citas${texto ? `?${texto}` : ''}`;
@@ -68,7 +70,7 @@ export function urlCitas(filtros, cambios = {}) {
 export async function citasPagina(db, barberiaId, f) {
   const armar = (pagina) => {
     let q = db.from('citas').select(COLUMNAS, { count: 'exact' }).eq('barberia_id', barberiaId)
-      .order('inicio', { ascending: false }).order('id');
+      .order('inicio', { ascending: f.orden === 'asc' }).order('id');   // por defecto de la más reciente a la más antigua; "Por día" va de la primera hora a la última
     if (f.barbero) q = q.eq('equipo_id', f.barbero);
     if (f.estado) q = q.eq('estado', f.estado);
     if (f.desde) q = q.gte('inicio', aInstante(f.desde, '00:00').toISOString());
@@ -86,4 +88,13 @@ export async function citasPagina(db, barberiaId, f) {
     if (error) throw new Error('No se pudieron cargar las citas');
   }
   return { citas: data, total: count ?? 0, pagina, paginas };
+}
+
+/** Números a mostrar: la primera, la última y las vecinas de la actual; los saltos van como null (…). */
+export function numerosDePagina(pagina, paginas) {
+  const quiero = new Set([1, paginas, pagina - 1, pagina, pagina + 1]);
+  const lista = [...quiero].filter((n) => n >= 1 && n <= paginas).sort((a, b) => a - b);
+  const salida = [];
+  lista.forEach((n, i) => { if (i && n - lista[i - 1] > 1) salida.push(null); salida.push(n); });
+  return salida;
 }

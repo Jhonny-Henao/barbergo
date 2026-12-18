@@ -1,6 +1,6 @@
 import { exigirAdmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo } from '@/components/ui';
-import { Enviar } from '@/components/cliente';
+import { Enviar, InputPesos } from '@/components/cliente';
 import { guardarServicio } from './acciones';
 
 function Formulario({ s, barberos, asignados, precios }) {
@@ -9,7 +9,7 @@ function Formulario({ s, barberos, asignados, precios }) {
       <input type="hidden" name="id" value={s?.id ?? ''} />
       <Campo etiqueta="Servicio" name="nombre" defaultValue={s?.nombre} />
       <Campo etiqueta="Minutos" name="duracion" type="number" defaultValue={s?.duracion_min ?? 40} />
-      <Campo etiqueta="Precio" name="precio" type="number" defaultValue={s?.precio} />
+      <Campo etiqueta="Precio" name="precio" type="pesos" defaultValue={s?.precio} />
       <div className="sm:col-span-3">
         <p className="mb-2 text-sm text-suave">Quién lo hace. Si un barbero cobra distinto, escribe su precio; si lo dejas vacío, cobra el precio general.</p>
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -19,7 +19,7 @@ function Formulario({ s, barberos, asignados, precios }) {
                 <input type="checkbox" name="barberos" value={b.id} defaultChecked={!s || asignados.has(`${b.id}:${s.id}`)} />
                 <span className="truncate">{b.nombre_publico}</span>
               </label>
-              <input name={`precio_${b.id}`} type="number" min="0" inputMode="numeric" aria-label={`Precio de ${b.nombre_publico}`}
+              <InputPesos name={`precio_${b.id}`} required={false} aria-label={`Precio de ${b.nombre_publico}`}
                 placeholder="Precio general" defaultValue={s ? precios.get(`${b.id}:${s.id}`) ?? '' : ''} className="!w-32" />
             </li>
           ))}

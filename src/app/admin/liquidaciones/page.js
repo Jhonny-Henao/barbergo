@@ -52,7 +52,7 @@ export default async function Liquidaciones({ searchParams }) {
         <Seccion titulo="Adelanto o vale">
           <form action={crearAdelanto} className="grid grid-cols-2 gap-3">
             <label className="col-span-2">Barbero<select name="equipo">{opciones}</select></label>
-            <Campo etiqueta="Monto" name="monto" type="number" min="1" />
+            <Campo etiqueta="Monto" name="monto" type="pesos" min="1" />
             <Campo etiqueta="Fecha" name="fecha" type="date" defaultValue={hoy} />
             <label className="col-span-2">Motivo (opcional)<input name="motivo" maxLength={100} /></label>
             <Enviar className="btn-2 col-span-2">Registrar adelanto</Enviar>

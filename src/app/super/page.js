@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { BellRing, Store, Users, Banknote, TriangleAlert, Ban, Plus, MessageCircle, Receipt } from 'lucide-react';
 import { exigirSuperadmin } from '@/lib/sesion';
 import { Titulo, Aviso, Campo, Dato, Seccion, Estado, Barras, Vacio } from '@/components/ui';
-import { Enviar, CampoClave } from '@/components/cliente';
+import { Enviar, CampoClave, InputPesos } from '@/components/cliente';
 import { estadoSuscripcion, diasParaVencer, pesos, contarBarberos } from '@/lib/reglas';
 import { todasLasFilas } from '@/lib/consultas';
 import { mensajeCobro, enlaceWhatsApp } from '@/lib/vencimiento';
@@ -86,7 +86,7 @@ export default async function Super({ searchParams }) {
                   <td>
                     <form action={registrarPago} className="flex gap-2">
                       <input type="hidden" name="barberia_id" value={b.id} />
-                      <input name="monto" type="number" defaultValue={b.s?.precio_mensual} className="!w-28" aria-label="Monto" />
+                      <InputPesos name="monto" defaultValue={b.s?.precio_mensual} className="!w-28" aria-label="Monto" />
                       <input name="meses" type="number" defaultValue="1" min="1" max="12" className="!w-16" aria-label="Meses" />
                       <select name="metodo" className="!w-36" aria-label="Medio de pago">
                         <option value="nequi">Nequi</option><option value="efectivo">Efectivo</option>
@@ -125,7 +125,7 @@ export default async function Super({ searchParams }) {
           <Campo etiqueta="Nombre del admin" name="admin" />
           <Campo etiqueta="Correo del admin" name="correo" type="email" />
           <CampoClave etiqueta="Contraseña temporal" name="clave" minLength={10} autoComplete="new-password" />
-          <Campo etiqueta="Precio mensual" name="precio" type="number" defaultValue="59900" />
+          <Campo etiqueta="Precio mensual" name="precio" type="pesos" defaultValue="59900" />
           <Campo etiqueta="Vence el" name="vence" type="date" defaultValue={sumarDias(hoy, 30)} />
           <label className="flex items-center gap-2"><input type="checkbox" name="atiende" defaultChecked />El admin también atiende clientes</label>
           <Enviar className="btn sm:col-span-2">Crear barbería</Enviar>

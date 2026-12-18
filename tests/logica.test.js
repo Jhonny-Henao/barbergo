@@ -47,7 +47,7 @@ test('el CSV no deja pasar fórmulas', async () => {
 test('las horas van según la duración del servicio', () => {
   const nueve = { ...base, horarios: [{ ...horarios[0], hasta: '12:00:00' }] };
   assert.deepEqual(horas(horasLibres({ ...nueve, duracion: 30 })), ['14:00', '14:30', '15:00', '15:30', '16:00', '16:30']);
-  assert.deepEqual(horas(horasLibres({ ...nueve, duracion: 60 })), ['14:00', '15:00', '16:00']);
+  assert.deepEqual(horas(horasLibres({ ...nueve, duracion: 60 })), ['14:00', '14:30', '15:00', '15:30', '16:00']);   // 1 h también a y media
 });
 test('después de una cita se sigue desde que termina', () => {
   const ocupados = [{ inicio: aInstante(fecha, '09:00'), fin: aInstante(fecha, '09:37') }];
@@ -160,7 +160,8 @@ test('páginas y direcciones', () => {
   const f = leerFiltros({ vista: 'todas', estado: 'cancelada', pagina: '2' }, '2026-12-16');
   assert.equal(urlCitas(f), '/admin/citas?vista=todas&estado=cancelada&pagina=2');
   assert.equal(urlCitas(f, { pagina: 1, por: 50 }), '/admin/citas?vista=todas&estado=cancelada&por=50');
-  assert.equal(urlCitas(f, { vista: 'dia' }), '/admin/citas?fecha=2026-12-16');
+  assert.equal(urlCitas(f, { vista: 'dia', pagina: 1 }), '/admin/citas?fecha=2026-12-16');
+  assert.equal(urlCitas(f, { vista: 'dia', por: 50, pagina: 3 }), '/admin/citas?fecha=2026-12-16&por=50&pagina=3');   // Por día también se pagina
   assert.equal(urlCitas(leerFiltros({}, '2026-12-16')), '/admin/citas?fecha=2026-12-16');
 });
 
@@ -243,4 +244,36 @@ test('arranque del iPhone: una imagen por pantalla, sin repetir', () => {
   assert.equal(imagenesArranque.length, PANTALLAS.length);
   assert.equal(new Set(imagenesArranque.map((i) => i.url)).size, PANTALLAS.length);
   assert.ok(imagenesArranque.every((i) => /^\/arranque\/iphone-\d+x\d+\.png$/.test(i.url) && i.media.includes('portrait')));
+});
+
+test('servicio de 60 min: se puede a las 10:30 o 12:30 si el barbero tiene espacio', () => {
+  const dia = { ...base, horarios: [{ ...horarios[0], desde: '10:00:00', hasta: '13:00:00' }], duracion: 60 };
+  assert.deepEqual(horas(horasLibres(dia)), ['15:00', '15:30', '16:00', '16:30', '17:00']);
+  const ocupado = [{ inicio: aInstante(fecha, '10:00'), fin: aInstante(fecha, '10:30') }];     // cita de 30 min: la hora completa arranca a las 10:30
+  assert.deepEqual(horas(horasLibres({ ...dia, ocupados: ocupado })), ['15:30', '16:00', '16:30', '17:00']);
+  const choque = [{ inicio: aInstante(fecha, '11:00'), fin: aInstante(fecha, '11:30') }];       // 10:30 a 11:30 se cruzaría
+  assert.ok(!horas(horasLibres({ ...dia, ocupados: choque })).includes('15:30'));
+});
+
+test('límites de reservas: por barbería, con tope más alto si el robot ya se verificó', async () => {
+  const { limitesReserva, prefijoIp } = await import('../src/lib/limites.js');
+  const a = limitesReserva({ barberiaId: 'A', ip: '1.2.3.4', celular: '+573001112233', verificado: false });
+  const b = limitesReserva({ barberiaId: 'B', ip: '1.2.3.4', celular: '+573001112233', verificado: true });
+  assert.notEqual(a[0][0], b[0][0]);                       // una barbería no gasta el cupo de otra
+  assert.notEqual(a[2][0], b[2][0]);
+  assert.ok(a[0][1] >= 30 && b[0][1] >= 60);               // una red compartida (familia, oficina, universidad) tiene espacio
+  assert.ok(a[1][1] >= 200);                               // el tope global es solo contra robots
+  assert.equal(prefijoIp('2800:484:1:2:aaaa:bbbb:cccc:dddd'), '2800:484:1:2');
+  assert.equal(prefijoIp('2800:484:1:2:1:1:1:1'), prefijoIp('2800:484:1:2:9:9:9:9'));
+  assert.equal(prefijoIp('::ffff:1.2.3.4'), '1.2.3.4');
+  assert.equal(prefijoIp(undefined), 'sin-ip');
+});
+
+test('paginador: números con saltos', async () => {
+  const { numerosDePagina } = await import('../src/lib/citas.js');
+  assert.deepEqual(numerosDePagina(1, 1), [1]);
+  assert.deepEqual(numerosDePagina(2, 4), [1, 2, 3, 4]);
+  assert.deepEqual(numerosDePagina(1, 20), [1, 2, null, 20]);
+  assert.deepEqual(numerosDePagina(10, 20), [1, null, 9, 10, 11, null, 20]);
+  assert.deepEqual(numerosDePagina(20, 20), [1, null, 19, 20]);
 });

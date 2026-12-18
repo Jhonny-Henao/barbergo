@@ -51,7 +51,7 @@ export async function reservar(previo, formData) {
   if (!libres.some((h) => h.getTime() === inicio.getTime())) return fallo('Esa hora ya no está disponible, elige otra');
 
   const telefono = normalizarCelular(d.celular);
-  const rechazo = await revisarAbuso({ celular: telefono, captcha: formData.get('cf-turnstile-response') });
+  const rechazo = await revisarAbuso({ barberiaId: o.b.id, celular: telefono, captcha: formData.get('cf-turnstile-response') });
   if (rechazo) return fallo(rechazo);
 
   let token;

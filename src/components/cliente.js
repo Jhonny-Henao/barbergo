@@ -78,3 +78,19 @@ export function Copiar({ ruta }) {
   }
   return <button type="button" onClick={copiar} className="btn">{copiado ? <Check size={16} /> : <Copy size={16} />}{copiado ? 'Copiado' : 'Copiar mensaje'}</button>;
 }
+
+const conPuntos = (digitos) => digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Campo de dinero: mientras se escribe muestra 100.000, pero envía al servidor solo los dígitos (100000) con el mismo `name`. */
+export function InputPesos({ name, defaultValue, min, required = true, className, placeholder, 'aria-label': etiqueta, id }) {
+  const inicial = String(defaultValue ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  const [digitos, setDigitos] = useState(inicial);
+  const referencia = (el) => { if (el) el.setCustomValidity(digitos !== '' && min != null && Number(digitos) < Number(min) ? `El mínimo es ${conPuntos(String(min))}` : ''); };
+  return (
+    <>
+      <input ref={referencia} id={id} type="text" inputMode="numeric" autoComplete="off" required={required} className={className} placeholder={placeholder} aria-label={etiqueta}
+        value={conPuntos(digitos)} onChange={(e) => setDigitos(e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12))} />
+      <input type="hidden" name={name} value={digitos} />
+    </>
+  );
+}

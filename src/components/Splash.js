@@ -16,7 +16,7 @@ export function Splash() {
     const animaciones = el.querySelector('.splash-barra i')?.getAnimations() ?? [];
     let seguro;
     if (!animaciones.length || animaciones.every((a) => a.playState === 'finished')) abrir();
-    else { Promise.all(animaciones.map((a) => a.finished)).then(abrir, abrir); seguro = setTimeout(() => el.classList.add('listo'), 9000); }
+    else { Promise.all(animaciones.map((a) => a.finished)).then(abrir, abrir); seguro = setTimeout(() => el.classList.add("listo"), 12000); }
     return () => clearTimeout(seguro);
   }, []);
   return null;

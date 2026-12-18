@@ -25,7 +25,7 @@ export default async function Gastos({ searchParams }) {
         <Seccion titulo="Nuevo gasto" className="self-start">
           <form action={crearGasto} className="grid gap-3">
             <Campo etiqueta="Categoría" name="categoria" placeholder="Arriendo, insumos, servicios…" />
-            <Campo etiqueta="Monto" name="monto" type="number" min="1" />
+            <Campo etiqueta="Monto" name="monto" type="pesos" min="1" />
             <Campo etiqueta="Fecha" name="fecha" type="date" defaultValue={hoy} />
             <Enviar>Registrar gasto</Enviar>
           </form>

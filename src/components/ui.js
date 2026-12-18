@@ -1,3 +1,4 @@
+import { InputPesos } from './cliente';
 export function Titulo({ children, detalle, accion }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -14,6 +15,7 @@ export function Aviso({ error, ok }) {
 }
 
 export function Campo({ etiqueta, ...props }) {
+  if (props.type === 'pesos') { const { type, ...resto } = props; return <label>{etiqueta}<InputPesos {...resto} /></label>; }   // dinero: se ve 100.000
   return <label>{etiqueta}<input required {...props} /></label>;
 }
 

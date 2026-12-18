@@ -50,6 +50,10 @@ carpeta, y él hace commit y push. **La lista de pendientes está en `PENDIENTES
   `equipo_servicios.precio` (null = precio general del servicio). `precioEfectivo()` en `src/lib/reglas.js`; se aplica en la página
   pública, al reservar y en "cliente sin cita". Se edita en Admin → Servicios. Si la 006 no está ejecutada, guardar un servicio
   falla con "No se pudieron asignar los barberos" (y se pierden las asignaciones de ese servicio: hay que volver a marcarlas).
+- v0.14.0: **sin migración nueva**. Dinero: `InputPesos` (`components/cliente.js`, también `<Campo type="pesos">`) muestra 100.000 y envía los dígitos en un `<input type="hidden" name=…>`.
+  Citas: `Paginador` con números (`numerosDePagina` en `lib/citas.js`) y clases `.pag*`; "Por día" usa `citasPagina` con `orden: 'asc'`; `NavFecha` (flechas/Hoy) en `/barbero`.
+  Horas: `pasoDe(duracion)` en `lib/disponibilidad.js` (múltiplos de 30 min arrancan cada 30 min). Antiabuso: `lib/limites.js` (`limitesReserva`, `prefijoIp`), claves `red:<barberia>:<ip>`, `red:<ip>`, `cel:<barberia>:<celular>`; `permitir()` no cambió.
+  Splash: estilos en `lib/splash-css.js` (en el `<head>`), barra 4,5 s.
 - v0.13.0: **sin migración nueva**. Cierre por inactividad **opcional**: `src/lib/inactividad.js` (`limiteInactividadMs(horas)`; vacío o 0 = nunca) con la variable `INACTIVIDAD_HORAS`; apagado por defecto para no perder avisos push.
   Avisos: `lib/avisos-cliente.js` (`sincronizarDispositivo`), `components/AvisosAuto.js` (corre en `Panel.js` y re-guarda el dispositivo si el permiso ya está dado), `POST /api/avisos` y `pushsubscriptionchange` en `public/sw.js`.
   Arranque: la barra (`#splash .splash-barra i`) dura 3 s (`globals.css`) y `components/Splash.js` quita el splash al terminar la animación. Citas: `.dia`/`.dia-0..6`/`.dia-mal` en `globals.css`, `ListaCitas.js`; `cancelada` ahora es 'mal' en `ui.js`.

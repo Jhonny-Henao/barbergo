@@ -68,7 +68,7 @@ export default async function Detalle({ params, searchParams }) {
             <form action={editarSuscripcion} className="grid gap-4 sm:grid-cols-2">
               <input type="hidden" name="id" value={b.id} />
               <Campo etiqueta="Plan" name="plan" defaultValue={s.plan} />
-              <Campo etiqueta="Precio mensual" name="precio_mensual" type="number" min="0" defaultValue={s.precio_mensual} />
+              <Campo etiqueta="Precio mensual" name="precio_mensual" type="pesos" min="0" defaultValue={s.precio_mensual} />
               <Campo etiqueta="Vence el" name="vence_el" type="date" defaultValue={s.vence_el} />
               <Campo etiqueta="Días de gracia" name="dias_gracia" type="number" min="0" max="15" defaultValue={s.dias_gracia} />
               <Enviar className="btn sm:col-span-2">Guardar suscripción</Enviar>

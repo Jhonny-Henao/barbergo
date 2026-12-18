@@ -60,8 +60,8 @@ export function VistaCitas({ f, lista, equipo, slug, error, ok }) {
 
       <ListaCitas citas={lista.citas} ruta={ruta} conBarbero={!porBarbero} barberos={paraPasar} pasar={pasarCita} fecha={f.fecha}
         vacio={vacio} />
-      {(todas || porBarbero) && <Paginador pagina={pagina} paginas={lista.paginas} total={lista.total} por={f.por} opciones={POR_PAGINA}
-        enlace={(cambios) => urlCitas(f, cambios)} />}
+      <Paginador pagina={pagina} paginas={lista.paginas} total={lista.total} por={f.por} opciones={POR_PAGINA}
+        enlace={(cambios) => urlCitas(f, cambios)} />
       <a className="btn-2 mt-4" href={`/admin/citas/reporte?mes=${mes}`} download>Descargar el mes en Excel (CSV)</a>
     </>
   );

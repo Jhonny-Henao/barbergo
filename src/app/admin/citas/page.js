@@ -1,5 +1,5 @@
 import { exigirAdmin } from '@/lib/sesion';
-import { citasDelDia, citasPagina, leerFiltros } from '@/lib/citas';
+import { citasPagina, leerFiltros } from '@/lib/citas';
 import { fechaBogota } from '@/lib/tiempo';
 import { VistaCitas } from './VistaCitas';
 
@@ -15,7 +15,7 @@ export default async function Citas({ searchParams }) {
 
   // Solo se pide lo que se va a mostrar: las del día elegido, o una página de 20 o 50.
   let lista;
-  if (f.vista === 'dia') lista = { citas: await citasDelDia(db, barberiaId, f.fecha) };
+  if (f.vista === 'dia') lista = await citasPagina(db, barberiaId, { ...f, barbero: '', estado: '', desde: f.fecha, hasta: f.fecha, orden: 'asc' });
   else if (f.vista === 'barbero') lista = f.barbero ? await citasPagina(db, barberiaId, { ...f, estado: '', desde: f.dia, hasta: f.dia }) : { citas: [], total: 0, pagina: 1, paginas: 1 };
   else lista = await citasPagina(db, barberiaId, f);
   return <VistaCitas f={f} lista={lista} equipo={equipo} slug={miembro.barberias.slug} error={params.error} ok={params.ok} />;

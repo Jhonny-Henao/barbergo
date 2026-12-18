@@ -1,5 +1,5 @@
 # BarberGo · Lista de pendientes
-Última actualización: 17 dic 2026 (v0.13.0). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
+Última actualización: 17 dic 2026 (v0.14.0). Leyenda: ✅ hecho y verificado · 🟡 construido, falta probarlo con Supabase real o en celular · ⬜ falta.
 Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del piloto.
 
 ## Construido
@@ -12,7 +12,13 @@ Decisión de Jhonny (15 dic): **WhatsApp oficial va al final**, después del pil
 - 🟡 Precio distinto por barbero (migración 006)
 - 🟡 Cambio de contraseñas (superadmin a admin, admin a sus barberos, cada uno la suya)
 - 🟡 Login con la frase "Tu barbería. Tu negocio. Todo bajo control." y "Accede al panel de administración de tu barbería." (v0.12)
-- 🟡 Arranque: la barra se llena en 3 s y solo entonces se abre la pantalla (≈3,6 s en total la primera vez por sesión; ≈1,4 s en recargas de la misma sesión) (v0.13)
+- 🟡 Arranque: los estilos del splash van dentro del HTML (se pinta apenas llega la primera respuesta, ≈0,4 s en pruebas) y la barra se llena en 4,5 s (≈5,2 s la primera vez por sesión; ≈1,4 s en recargas). Se cambia en `DURACION_BARRA`, `src/lib/splash-css.js` (v0.14)
+- 🟡 Todos los campos de dinero muestran puntos de miles mientras se escribe (100.000) y envían el número limpio (v0.14)
+- 🟡 Citas: el día ya no se monta en pantallas anchas; "Por día" también se pagina (20 o 50) y el paginador tiene números de página y un tono neutro suave (v0.14)
+- 🟡 Mi agenda: fecha con flechas, calendario y "Hoy", que filtra sola sin botón "Ver" (v0.14)
+- 🟡 Reserva del cliente: los servicios de 60 min también se ofrecen a y media (10:30, 12:30) si el barbero tiene el espacio (v0.14)
+- 🟡 Protección de reservas rediseñada: límites por barbería y por red compartida más amplios (30 reservas por hora por red y barbería, 60 con Turnstile), tope global solo contra robots (300 por hora), 10 intentos por día por celular y barbería; direcciones IPv6 agrupadas por /64 (v0.14)
+- ⬜ Rendimiento (revisar con datos reales): consultas livianas y paginadas ✅ (v0.9–v0.14), índices ✅ (migración 007), fotos comprimidas ✅ (v0.9); conexiones: la app habla con Supabase por HTTPS (PostgREST), no abre conexiones directas a PostgreSQL, así que el pool lo administra Supabase; si algún día se usa una conexión directa, usar el pooler (puerto 6543)
 - 🟡 Menú del celular que se desliza al abrir y cerrar, con fondo que se desvanece; enlace tocado queda marcado al instante; barra fina bajo el encabezado mientras llega la pantalla (v0.12)
 - 🟡 Cargas del panel como esqueleto con la misma forma de la pantalla (sin saltos) y entrada suave del contenido al cambiar de vista; páginas sin menú cargan con el logo latiendo (v0.12)
 - 🟡 Pantalla de arranque animada al abrir la app instalada (logo + barra) e imágenes de arranque para 12 tamaños de iPhone, en vez de la pantalla negra (v0.11)

@@ -186,3 +186,9 @@ No hay migración nueva: solo sube el código.
 - **Cobrado y ganancia:** "Cobrado" es el precio completo del corte; "Mi ganancia" es la comisión del barbero más propinas. Si el barbero se queda con todo, pon su comisión en 100 en Admin → Barberos.
 - **Citas:** el día sale con un color por día; canceladas y "no asistió" en rojo.
 
+## T. Ajustes v0.14 (dinero, citas, reservas)
+- **Dinero:** al escribir 100000 se ve 100.000. El servidor recibe el número limpio, no hay que cambiar nada más.
+- **"Demasiados intentos" al reservar:** la regla anterior contaba 10 reservas por hora por red (IP) para todas las barberías juntas, y un Wi-Fi compartido (tu casa, una oficina, una universidad) es una sola IP. Ahora se cuenta por barbería, con 30 por hora por red (60 si el robot ya se verificó con Turnstile), un tope global de 300 por hora solo contra robots y 10 intentos por día por celular y barbería. Cambiar el nombre o el celular no desbloquea a quien abusa de la red, pero una red compartida ya no se bloquea sola. Se puede ajustar en `src/lib/limites.js`.
+- **Turnstile:** activarlo (sección de claves de Cloudflare) es lo que permite dejar el tope de red alto sin abrir la puerta a robots.
+- **Horas de 60 min:** se ofrecen cada 30 min (10:00, 10:30, 11:00…) siempre que quepa la hora completa sin chocar con otra cita.
+

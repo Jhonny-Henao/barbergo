@@ -2,7 +2,7 @@ import { hora, diaCorto, diaSemana, fechaBogota } from '@/lib/tiempo';
 import { pesos } from '@/lib/reglas';
 import { marcarCita } from '@/app/barbero/acciones';
 import { Estado, Vacio } from './ui';
-import { Enviar } from './cliente';
+import { Enviar, InputPesos } from './cliente';
 
 function FormCobro({ c, ruta, botones, className }) {
   return (
@@ -13,7 +13,7 @@ function FormCobro({ c, ruta, botones, className }) {
         <option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option>
         <option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option>
       </select>
-      <input name="propina" type="number" min="0" placeholder="Propina" defaultValue={c.propina || ''} className="!w-28" />
+      <InputPesos name="propina" required={false} placeholder="Propina" aria-label="Propina" defaultValue={c.propina || ''} className="!w-28" />
       {botones.map(([valor, texto, clase]) => <Enviar key={valor} className={clase} name="estado" value={valor}>{texto}</Enviar>)}
     </form>
   );
@@ -30,9 +30,11 @@ export function ListaCitas({ citas, ruta, conBarbero = false, barberos, pasar, f
     return (
     <div key={c.id} className={`card mb-3 ${malo ? '!border-mal/50 bg-mal/5' : ''}`}>
       {/* Celular: hora y estado arriba; cliente y precio abajo. Pantalla ancha: todo en una fila. */}
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[6rem_minmax(0,1fr)_auto_auto]">
-        <p className={`order-1 whitespace-nowrap text-lg font-bold ${malo ? 'text-mal' : 'text-acento'}`}>{hora(c.inicio)}
-          <span className={`dia w-fit ${malo ? 'dia-mal' : `dia-${diaSemana(dia)}`}`}>{diaCorto(dia)}</span></p>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto_auto]">
+        <div className="order-1 flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-col sm:items-start">
+          <p className={`whitespace-nowrap text-lg font-bold leading-tight ${malo ? 'text-mal' : 'text-acento'}`}>{hora(c.inicio)}</p>
+          <span className={`dia ${malo ? 'dia-mal' : `dia-${diaSemana(dia)}`}`}>{diaCorto(dia)}</span>
+        </div>
         <div className="order-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:order-4">
           <Estado valor={c.estado} />
           {c.pago && <span className="text-xs text-suave">{c.pago}{c.cobro_auto && ' · auto'}</span>}

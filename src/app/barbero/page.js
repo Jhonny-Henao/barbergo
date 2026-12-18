@@ -1,9 +1,9 @@
-import Form from 'next/form';
 import { exigirBarbero } from '@/lib/sesion';
 import { Banknote, TrendingUp, Wallet } from 'lucide-react';
 import { Titulo, Aviso, Campo, Dato, Seccion, Estado, Vacio } from '@/components/ui';
 import { Enviar } from '@/components/cliente';
 import { ListaCitas } from '@/components/ListaCitas';
+import { NavFecha } from '@/components/NavFecha';
 import { citasDelDia } from '@/lib/citas';
 import { pesos, ganancia } from '@/lib/reglas';
 import { fechaBogota, aInstante, esFecha } from '@/lib/tiempo';
@@ -42,7 +42,7 @@ export default async function Barbero({ searchParams }) {
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <Form action="" className="mb-4 flex max-w-xs gap-2"><input type="date" name="fecha" defaultValue={fecha} aria-label="Fecha" /><Enviar className="btn-2">Ver</Enviar></Form>
+          <NavFecha fecha={fecha} ruta="/barbero" />
           <ListaCitas citas={citas} ruta={`/barbero?fecha=${fecha}`} />
         </div>
         <div className="space-y-4">
